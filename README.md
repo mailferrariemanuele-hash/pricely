@@ -1,20 +1,46 @@
 # Pricely
 
-Web app React + Vite pronta per deploy su Vercel.
+Ricostruzione Vercel del sito Pricely originale, recuperato dal sorgente Base44.
 
-## Avvio
+## Stack
+- React + Vite
+- Vercel Functions per il feed e le immagini
+- Lucide icons
+- PWA con service worker e manifest
 
+## Sviluppo
 ```bash
 npm install
 npm run dev
+npm run build
 ```
 
-## Feed offerte
+## Feed offerte originale
+`api/offers.js` porta su Vercel il parser del feed originale Base44. Legge 17 canali Telegram pubblici, estrae titolo, prezzo, prezzo precedente, sconto, link e immagine, risolve l'ASIN e recupera i dettagli Amazon quando disponibili. Deduplica per ASIN e mantiene solo offerte recenti e con sconto valido.
 
-La route `/api/offers` legge il feed JSON indicato dalla variabile ambiente `PRICELY_FEED_URL`. Il feed può essere un array di offerte oppure un oggetto `{ "offers": [...] }` / `{ "items": [...] }`.
+Endpoint:
+- `GET /api/offers`: feed delle offerte.
+- `GET /api/public-routes/product-image?url=...`: proxy sicuro per immagini Telegram/Amazon.
+- `GET /api/public-routes/amazon?asin=...` oppure `?q=...`: redirect affiliato Amazon.
 
-Campi consigliati per ogni offerta: `asin`, `title`, `image`, `price`, `originalPrice`, `discount`, `category`, `url`, `amazonTitle`.
+Il feed si aggiorna automaticamente ogni 5 minuti e quando la pagina torna visibile.
 
-Il sito mostra i tre sconti percentuali maggiori globali nella sezione Bomba della giornata e fino a tre prodotti per categoria, ordinati per sconto. La Lista dei desideri abbina esclusivamente offerte presenti nel feed e seleziona quella con lo sconto massimo.
+## Funzioni Pricely
+- Hero originale chiaro/viola e sezione **BOMBA DELLA GIORNATA** con le 3 offerte globali migliori, in riquadro rosso.
+- Fino a 3 offerte per categoria, ordinate per percentuale di sconto.
+- Categorie originali, ricerca con suggerimenti e filtri.
+- Schede prodotto con prezzi, immagini, sconto e link Amazon affiliato.
+- Lista dei desideri persistente in browser.
+- Matching wishlist solo sul feed Pricely, ASIN prima e titolo come fallback.
+- Nessuna soglia di sconto nella Lista dei desideri: per ogni prodotto viene selezionata l'offerta con sconto massimo disponibile.
+- Avvisi browser collegati ai prodotti salvati/inseriti. Le notifiche funzionano mentre Pricely è aperto; non è configurato un sistema push in background.
+- PWA installabile su dispositivi compatibili.
 
-Amazon Associates: tag `affariradar0b-21`. Per la piena operatività vanno configurati il feed originale e le eventuali credenziali/variabili server che erano presenti nell'app Base44. Non sono incluse credenziali segrete.
+## Amazon Associates
+Tag affiliato: `affariradar0b-21`.
+
+## Specifica Base44
+Il prompt completo per Base44 e i dettagli del sorgente originale recuperato sono in [PRICELY_BASE44_PROMPT.md](./PRICELY_BASE44_PROMPT.md).
+
+## Nota di rilascio
+Il build Vercel è stato verificato tramite il controllo commit Vercel. Il collegamento del dominio `pricely.site` e la verifica manuale del sito pubblicato restano passaggi separati.
