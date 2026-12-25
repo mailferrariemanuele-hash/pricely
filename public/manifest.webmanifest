@@ -1,0 +1,18 @@
+{
+  "name": "Pricely",
+  "short_name": "Pricely",
+  "description": "Le occasioni migliori, categoria per categoria.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#6d42e8",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/pricely-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
