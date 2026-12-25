@@ -111,3 +111,24 @@ Tag Amazon Associates: `affariradar0b-21`
 
 ### Criterio di completamento
 Pricely su Vercel è pronto solo quando la UI corrisponde alla versione originale e tutte le funzioni obbligatorie sono collegate ai dati reali e testate. Un deploy verde con una pagina dimostrativa non è un completamento.
+
+
+## Dettagli verificati recuperati dal sorgente originale Base44
+
+Questi elementi non sono ipotesi: sono stati letti dal codice effettivo dell'app Base44.
+
+- Framework originale: TanStack Start / React 19, route home in `src/routes/index.jsx`.
+- Aspetto originale: pagina chiara `#f7f8fc`, header bianco sticky con effetto blur, palette viola (CTA principale `violet-600`), testo slate, card bianche arrotondate, ombre leggere. I pulsanti principali e le categorie usano il viola; la scheda della migliore offerta usa una barra e CTA rosse.
+- Navigazione: Offerte, Categorie, Lista dei desideri, pulsante avvisi, installazione Pricely.
+- Categorie originali: Elettronica, Casa e cucina, Informatica, Moda, Bellezza e cura persona, Sport e tempo libero, Giochi e giocattoli, Auto e moto, Altre occasioni. Il filtro include anche Tutte.
+- La home include l'introduzione «Selezione pricely.» e «Le occasioni migliori, categoria per categoria», l'esplorazione per passione/categoria, la selezione offerte e il riquadro Lista dei desideri.
+- Feed originale: scraping di 17 canali Telegram pubblici, con post recenti (finestra massima 4 giorni), estrazione di titolo, prezzo, prezzo precedente, percentuale di sconto, data, link e immagine.
+- Il feed risolve l'ASIN da link Amazon o redirect abbreviati, verifica la pagina Amazon e recupera titolo e immagine ufficiale quando disponibili. Deduplica per ASIN e restituisce fino a 500 offerte.
+- Endpoint originali: `/api/public-routes/offers`, `/api/public-routes/amazon`, `/api/public-routes/product-image`.
+- La pagina aggiorna il feed ogni 5 minuti e quando la scheda torna visibile.
+- La PWA usa `public/manifest.webmanifest` e `public/sw.js`, con installazione su dispositivo.
+- La ricerca originale prevede suggerimenti e, quando non trova corrispondenze nel feed, può aprire la ricerca Amazon con tag affiliato.
+- I prodotti salvati e gli articoli inseriti manualmente sono distinti nella Lista dei desideri. Il matching deve scegliere la migliore percentuale di sconto nel feed, senza soglia personale, e deve restare limitato alle offerte raccolte da Pricely.
+- Le notifiche browser sono basate sui permessi del browser e sulle offerte trovate per i prodotti salvati/inseriti. Non vanno presentate come push garantite in background se non esiste un'infrastruttura push completa.
+
+Il sito Vercel deve mantenere questi dettagli e le modifiche successive concordate (in particolare la **Bomba della giornata con 3 offerte** e l'eliminazione della soglia di sconto nella Lista dei desideri).
