@@ -1,3 +1,5 @@
+export const config = { maxDuration: 300 };
+
 export default async function handler(req, res) {
   const response = await getOffers();
   const data = await response.json();
@@ -258,13 +260,13 @@ async function mapLimit(items, limit, mapper) {
 async function getOffers() {
     try {
       const sourceResults = await Promise.allSettled(CHANNELS.map(fetchChannel));
-      const candidates = sourceResults.flatMap(r => r.status === "fulfilled" ? r.value : []);
+      const candidates = sourceResults.flatMap(r => r.status === "fulfilled" ? r.value : []).slice(0, 180);
       const resolved = await mapLimit(candidates, 12, async (offer) => ({
         ...offer, asin: offer.asin || await resolveAsin(offer.amazonLink),
       }));
       // Recupera la foto ufficiale dalla pagina prodotto Amazon tramite ASIN.
       // Si limita il numero di richieste per contenere tempi e carico del feed.
-      const needingAmazonImage = resolved.filter(offer => offer.asin).slice(0, 80);
+      const needingAmazonImage = resolved.filter(offer => offer.asin).slice(0, 40);
       const amazonDetails = await mapLimit(needingAmazonImage, 6, async offer => ({
         asin: offer.asin, ...(await fetchAmazonProductDetails(offer.asin)),
       }));
@@ -294,7 +296,7 @@ async function getOffers() {
         offers, configured: true, updatedAt: new Date().toISOString(), sourceMode: "multi-public-telegram",
         sourceCount: CHANNELS.length, scannedPosts: candidates.length,
         message: offers.length ? "" : "In questo momento le fonti pubbliche non hanno offerte recenti con prezzi e sconti leggibili.",
-      }, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=300" } });
+      }, { headers: { "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=300" } });
     } catch {
       return Response.json({ offers: [], configured: false, message: "Fonti offerte momentaneamente non raggiungibili. Riprova tra poco." },
         { status: 502, headers: { "Cache-Control": "no-store" } });
