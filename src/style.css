@@ -407,3 +407,34 @@ main{width:100%;max-width:none;padding:0;margin:0}
  .search-results-single .product-reference{font-size:11px}
  .search-results-single .buy-button{max-width:none;min-height:43px;font-size:13px;margin-top:16px}
 }
+
+
+/* Wish list: display the matching product, not just its saved query. */
+.wishlist-modal{width:min(720px,100%);max-height:min(89vh,850px)}
+.wishlist-list{display:grid;gap:12px;border:0;border-radius:0;overflow:visible}
+.wish-row,.wish-row:last-child{display:block;padding:13px;border:1px solid #e6dff0;border-radius:14px;background:#fff}
+.wish-row-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wish-row-heading .wish-main{align-items:center;min-width:0;flex:1}
+.wish-row-heading .wish-main strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere;color:#211b37}
+.wish-remove{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #eee8f5;border-radius:10px;background:white;color:#7a7088}
+.wish-remove:hover{color:#dc2626;background:#fff1f2;border-color:#fecaca}
+.wish-offer{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;gap:13px;border:1px solid #eee9f5;border-radius:12px;background:#faf9fd;overflow:hidden;margin-top:12px}
+.wish-offer .product-photo{height:100%;min-height:110px;max-height:none;aspect-ratio:auto;background:#fff;border-bottom:0;border-right:1px solid #eee9f5}
+.wish-offer .product-photo img{padding:9px}
+.wish-offer .product-photo-unavailable{font-size:9px;gap:4px;padding:5px}
+.wish-offer .product-photo-unavailable svg{width:21px;height:21px}
+.wish-offer-details{min-width:0;padding:11px 12px 12px 0}
+.wish-offer-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:#625b71}
+.wish-offer-tags .discount-tag{font-size:12px;padding:4px 7px}
+.wish-offer-tags .discovery-tag{font-size:9px;padding:5px 7px}
+.wish-offer-title{display:block;font-size:13px;line-height:1.4;color:#221b33;margin:7px 0;overflow-wrap:anywhere}
+.wish-offer-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:#211b37;margin:7px 0 2px}
+.wish-offer-price strong{font-size:20px;font-weight:900;letter-spacing:-.4px}
+.wish-offer-price del{font-size:11px;color:#716b7b}
+.wish-offer-note{display:block;font-size:10px;line-height:1.4;color:#6b6479;margin:4px 0 0}
+.wish-offer-note a{color:#6d42e8}
+.wish-offer-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#7938e9;color:#fff;text-decoration:none;padding:9px 14px;border-radius:9px;font-size:12px;font-weight:800;margin-top:9px;min-height:35px}
+.wish-offer-link:hover{background:#692ac6}
+.wish-unavailable{margin:11px 0 0;padding:10px 12px;border-radius:9px;background:#faf8fd;color:#665d76;font-size:12px;line-height:1.45}
+.main-nav button i{min-width:19px;text-align:center;background:#dc2626;color:white;font-weight:800}
+@media(max-width:650px){.wishlist-modal{max-height:90vh}.wish-row,.wish-row:last-child{padding:10px}.wish-offer{grid-template-columns:82px minmax(0,1fr);gap:9px}.wish-offer-details{padding:9px 8px 10px 0}.wish-offer-price strong{font-size:18px}.wish-offer-title{font-size:12px}.wish-offer-tags{gap:5px}.wish-offer-link{min-height:34px;padding:8px 10px;font-size:11px}.wish-row-heading .wish-main strong{font-size:12px}}

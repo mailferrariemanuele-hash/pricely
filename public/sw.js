@@ -8,3 +8,9 @@ self.addEventListener("fetch",event=>{
  if(request.mode==="navigate"){event.respondWith(fetch(request).then(response=>{const copy=response.clone();caches.open(CACHE).then(cache=>cache.put("/",copy));return response}).catch(()=>caches.match("/")||Response.error()));return}
  if(["script","style","image","font"].includes(request.destination)){event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}return response})))}
 });
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();
+ let destination=new URL("/",self.location.origin);
+ try{const candidate=new URL(event.notification.data?.url||"/",self.location.origin);if(candidate.protocol==="https:"||candidate.origin===self.location.origin)destination=candidate}catch{}
+ event.waitUntil(self.clients.openWindow(destination.href));
+});
