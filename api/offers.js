@@ -149,7 +149,7 @@ async function fetchAmazonOffers() {
 export default async function handler(req,res) {
   const [amazon,awin,telegram] = await Promise.all([
     fetchAmazonOffers(),
-    awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: feed non ancora collegato."}),
+    awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: in attesa dei feed delle grandi catene affiliate."}),
     scanTelegramSignals(TAG).catch(()=>({signals:[],channels:0}))
   ]);
   const offers=[...amazon.offers,...awin.offers].sort((a,b)=>b.discount-a.discount);
