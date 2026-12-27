@@ -35,13 +35,13 @@ function Card({o,saved,toggle,featured=false}){
 }
 function AmazonDiscoveryCard({product,Icon,onSave,saved}){
   const {title,query,asin,merchantUrl,observedAt}=product;
-  const signal=Boolean(asin);
+  const signal=Boolean(asin&&observedAt);
   return <article className="product-card amazon-discovery-card">
     <div className="product-photo discovery-visual" aria-hidden="true"><div className="discovery-icon"><Icon size={34} strokeWidth={1.6}/></div><span>Foto e prezzo su Amazon</span></div>
     <button className={"save-product "+(saved?"saved":"")} aria-label={saved?"Prodotto già nella lista dei desideri":"Aggiungi alla lista dei desideri"} aria-pressed={saved} onClick={()=>onSave(title,asin)}><Heart size={19} fill={saved?"currentColor":"none"}/></button>
     <div className="product-details"><div className="product-tags"><b className="discovery-tag">{signal?"SEGNALATO":"DA VERIFICARE"}</b><span>Amazon.it</span></div><h3 title={title}>{title}</h3>
       <div className="product-price-block"><div className="discovery-price">Prezzo su Amazon</div><small className="product-reference">{signal&&observedAt?`Segnalazione Telegram · ${new Date(observedAt).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})}`:"Sconto e disponibilità da verificare"}</small></div>
-      <a className="buy-button" href={merchantUrl||amazonDiscoveryLink(query,TAG)} target="_blank" rel="sponsored nofollow noreferrer">{signal?"Apri su Amazon":"Cerca su Amazon"} <ArrowUpRight size={16}/></a>
+      <a className="buy-button" href={merchantUrl||amazonDiscoveryLink(query,TAG)} target="_blank" rel="sponsored nofollow noreferrer">{asin?"Apri su Amazon":"Cerca su Amazon"} <ArrowUpRight size={16}/></a>
     </div>
   </article>
 }
@@ -60,11 +60,11 @@ const sections=CATS.filter(([c])=>c!=="Tutte"&&(category==="Tutte"||category===c
   const knownTitles=new Set(offers.map(o=>norm(o.title)));
   const knownAsins=new Set(items.map(o=>o.asin).filter(Boolean));
   const signals=amazonSignals.filter(o=>o.category===id&&!knownAsins.has(o.asin)&&o.title&&o.merchantUrl);
-  const editorial=(AMAZON_DISCOVERY[id]||[]).map(([title,query])=>({title,query}));
+  const editorial=(AMAZON_DISCOVERY[id]||[]).map(([title,query,asin])=>({title,query,asin,merchantUrl:asin?"https://www.amazon.it/dp/"+asin+"?tag="+encodeURIComponent(TAG):undefined}));
   const seen=new Set();
   const discovery=!feed.loading&&Number(minDiscount)===0?[...signals,...editorial].filter(o=>{
-    const key=norm(o.title);
-    if(knownTitles.has(key)||seen.has(key)||(norm(query)&&!norm(o.title+" "+(o.query||"")+" "+id).includes(norm(query))))return false;
+    const key=o.asin||norm(o.title);
+    if(knownTitles.has(norm(o.title))||(o.asin&&knownAsins.has(o.asin))||seen.has(key)||(norm(query)&&!norm(o.title+" "+(o.query||"")+" "+id).includes(norm(query))))return false;
     seen.add(key);return true;
   }).slice(0,3-offers.length):[];
   return {id,Icon,offers,discovery};
