@@ -1,5 +1,6 @@
 // Catalogo ufficiale Pricely: Amazon Creators API e feed Awin.
 import { awinConfigured, fetchAwinOffers } from '../lib/awin.js';
+import { scanTelegramSignals } from '../lib/telegram.js';
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
@@ -146,12 +147,13 @@ async function fetchAmazonOffers() {
   } catch { return {offers:[],error:"Amazon: impossibile recuperare le offerte ufficiali."}; }
 }
 export default async function handler(req,res) {
-  const [amazon,awin] = await Promise.all([
+  const [amazon,awin,telegram] = await Promise.all([
     fetchAmazonOffers(),
-    awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: feed non ancora collegato."})
+    awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: feed non ancora collegato."}),
+    scanTelegramSignals(TAG).catch(()=>({signals:[],channels:0}))
   ]);
   const offers=[...amazon.offers,...awin.offers].sort((a,b)=>b.discount-a.discount);
   const sourceCount=Number(amazon.offers.length>0)+Number(awin.offers.length>0);
   res.setHeader("Cache-Control",offers.length?"public, max-age=120, s-maxage=120, stale-while-revalidate=180":"no-store");
-  return res.status(200).json({offers,configured:configured()||awinConfigured(),sourceMode:"amazon-awin",sourceCount,amazonConfigured:configured(),awinConfigured:awinConfigured(),amazonCount:amazon.offers.length,awinCount:awin.offers.length,message:[amazon.error,awin.error].filter(Boolean).join(" ")});
+  return res.status(200).json({offers,configured:configured()||awinConfigured(),sourceMode:"amazon-awin",sourceCount,amazonConfigured:configured(),awinConfigured:awinConfigured(),amazonCount:amazon.offers.length,awinCount:awin.offers.length,amazonSignals:telegram.signals,telegramChannels:telegram.channels,message:[amazon.error,awin.error].filter(Boolean).join(" ")});
 }
