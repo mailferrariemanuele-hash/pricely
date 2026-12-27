@@ -1,18 +1,82 @@
 {
-  "name": "Pricely",
+  "id": "/",
+  "name": "Pricely — Le migliori offerte",
   "short_name": "Pricely",
-  "description": "Le occasioni migliori, categoria per categoria.",
+  "description": "Quando il prezzo crolla, Pricely lo trova. Scopri offerte, Bomba della giornata e lista dei desideri.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#f7f8fc",
-  "theme_color": "#6d42e8",
+  "theme_color": "#7938e9",
   "lang": "it",
+  "orientation": "any",
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
   "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/pricely-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Le migliori offerte",
+      "short_name": "Offerte",
+      "url": "/#offerte",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Categorie",
+      "short_name": "Categorie",
+      "url": "/#categorie",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Lista dei desideri",
+      "short_name": "Desideri",
+      "url": "/?view=wishlist",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

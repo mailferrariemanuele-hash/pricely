@@ -41,10 +41,10 @@ Il catalogo si aggiorna ogni 5 minuti e quando la pagina torna visibile.
 - Categorie Pricely, ricerca con suggerimenti e filtri.
 - Schede prodotto con dati ricevuti da Amazon e link affiliati.
 - Lista dei desideri persistente nel browser.
-- Matching della wishlist tramite ASIN esatto e fallback sul titolo, con regole dedicate per evitare accessori TV.
+- Matching wishlist sull'intero catalogo: ASIN o ID offerta esatti per prodotti salvati, ricerca per nome per desideri generici, senza sostituire i modelli.
 - Nessuna soglia di sconto nella Lista dei desideri: viene scelta la migliore offerta corrispondente presente nel catalogo.
 - Avvisi browser collegati ai prodotti salvati. Le notifiche funzionano mentre Pricely è aperto; non è configurato un sistema push in background.
-- PWA installabile su dispositivi compatibili.
+- PWA installabile da Android Chrome, iOS Safari e browser desktop compatibili; icone PNG 192/512, icona maskable e Apple touch icon, apertura standalone, navigazione mobile dedicata, accessi rapidi e shell offline. I prezzi non vengono aggiornati senza connessione.
 
 ## Affiliazione
 Tag Amazon: `affariradar0b-21`.
