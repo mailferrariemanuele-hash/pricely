@@ -14,3 +14,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - run: node --check api/offers.js
+      - run: node --check api/public-routes/amazon.js
+      - run: node --check api/public-routes/product-image.js
