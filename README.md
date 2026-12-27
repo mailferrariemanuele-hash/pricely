@@ -36,7 +36,7 @@ Il feed si aggiorna automaticamente ogni 5 minuti e quando la pagina torna visib
 - Avvisi browser collegati ai prodotti salvati/inseriti. Le notifiche funzionano mentre Pricely è aperto; non è configurato un sistema push in background.
 - PWA installabile su dispositivi compatibili.
 
-## Amazon Associates
+## Amazon Associates / Creators API
 Tag affiliato: `affariradar0b-21`.
 
 ## Specifica Base44
