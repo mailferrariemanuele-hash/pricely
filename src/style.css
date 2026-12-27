@@ -161,3 +161,10 @@ main{padding-top:22px}
 }
 @media(max-width:360px){.topbar-inner{padding:0 10px}.brand{font-size:20px;gap:5px}.brand-icon{width:30px;height:30px}.header-actions{gap:5px}.header-icon,.mobile-toggle{width:30px;height:30px}.install-button{font-size:9px;padding:9px 7px}.category-pill{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}.product-card:hover,.category-pill:hover{transform:none}}
+
+/* Approved header copy — keep the full-width banner and readable three-line description. */
+.hero h1{font-size:clamp(38px,4.3vw,56px);letter-spacing:-2.3px}
+.hero-description{max-width:900px;margin-top:18px;font-size:15px;line-height:1.55}
+.hero-description>span+span{margin-top:3px}
+.hero-description b{font-weight:800;color:#fff}
+@media(max-width:650px){.hero h1{font-size:clamp(30px,7.8vw,42px);letter-spacing:-1.3px}.hero-description{font-size:12px;line-height:1.5;margin-top:15px}.hero-description>span+span{margin-top:7px}}
