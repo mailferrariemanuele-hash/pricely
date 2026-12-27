@@ -253,3 +253,22 @@ main{width:100%;max-width:none;padding:0;margin:0}
 .topbar-inner{height:62px;padding:0 15px;gap:8px}.brand{font-size:20px}.brand-icon{width:32px;height:32px;border-radius:10px}.header-actions{gap:6px}.install-button,.alerts-button{min-height:34px;padding:8px 9px;border-radius:10px;font-size:10px;gap:5px}.alerts-button span{display:none}.mobile-toggle{width:34px;height:34px}.hero-inner{grid-template-columns:1fr;padding:36px 22px 47px;gap:35px;min-height:0}.hero h1{font-size:clamp(36px,8.5vw,48px);letter-spacing:-1.7px}.hero-description{margin-top:18px;font-size:13px;line-height:1.55}.hero-description>span+span{margin-top:5px}.hero-search{width:100%;margin-top:22px}.hero-search .search-box input{font-size:11px}.hero-benefits{gap:8px 12px}.hero-benefits span{font-size:10px}.radar-visual{width:min(85%,300px);margin:0 0 9px}.radar-card{padding:16px}.page-content{padding:0 18px}.explore{padding:28px 0 22px}.category-pills{gap:7px;margin-top:14px}.category-pill{font-size:11px;padding:9px 10px;min-height:36px;border-radius:10px;gap:5px;max-width:100%}.category-icon svg{width:13px;height:13px}.section-heading h2,.selection-heading h2,.all-offers-heading h2{font-size:21px}.selection-heading{gap:8px;align-items:flex-start}.selection-heading>div>p:last-child{font-size:11px}.selection-section{padding-top:13px}.refresh-button{flex:none;font-size:10px;padding:8px}.section-kicker{font-size:10px}
 }
 @media(max-width:370px){.topbar-inner{padding:0 10px}.install-button span{display:none}.hero-inner{padding-left:17px;padding-right:17px}.hero-search .search-box{gap:5px}.hero-search .search-box .hero-search-button{padding:12px 9px;font-size:10px}}
+
+
+/* Evidenzia la promessa degli avvisi senza alterare il layout dell'header. */
+.hero-description > .hero-wishlist-highlight{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:fit-content;
+  max-width:100%;
+  margin-top:12px;
+  padding:10px 12px;
+  border-left:3px solid #c8a9ff;
+  border-radius:0 10px 10px 0;
+  background:#c3a2ff18;
+  color:#fff;
+}
+.hero-wishlist-highlight svg{flex:0 0 17px;color:#d4baff}
+.hero-description .hero-wishlist-highlight strong{display:block;color:#fff;font-size:inherit;font-weight:800;line-height:1.55;margin:0}
+@media(max-width:650px){.hero-description > .hero-wishlist-highlight{padding:9px 10px;gap:8px;margin-top:11px}}
