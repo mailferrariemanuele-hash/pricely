@@ -1,12 +1,13 @@
 # Pricely
 
-Ricostruzione Vercel del sito Pricely originale, recuperato dal sorgente Base44.
+Ricostruzione indipendente di Pricely con React, Vite, JavaScript e CSS. Il progetto non utilizza Base44.
 
 ## Stack
 - React + Vite
-- Vercel Functions per il feed e le immagini
+- JavaScript e CSS
+- Vercel Functions per le API server-side
 - Lucide icons
-- PWA con service worker e manifest
+- PWA con manifest e service worker
 
 ## Sviluppo
 ```bash
@@ -15,32 +16,38 @@ npm run dev
 npm run build
 ```
 
-## Feed offerte originale
-`api/offers.js` porta su Vercel il parser del feed originale Base44. Legge 17 canali Telegram pubblici, estrae titolo, prezzo, prezzo precedente, sconto, link e immagine, risolve l'ASIN e recupera i dettagli Amazon quando disponibili. Deduplica per ASIN e mantiene solo offerte recenti e con sconto valido.
+## Fonte offerte: Amazon.it
+`api/offers.js` utilizza esclusivamente l'API ufficiale Amazon Creators API (`https://creatorsapi.amazon/catalog/v1/searchItems`). Recupera titoli, immagini, prezzo attuale, prezzo di riferimento e risparmio dichiarati da Amazon. Deduplica i prodotti per ASIN e non genera offerte dimostrative.
+
+Variabili d'ambiente da configurare nel progetto Vercel:
+- `AMAZON_CREATORS_API_CLIENT_ID`
+- `AMAZON_CREATORS_API_CLIENT_SECRET`
+- `AMAZON_CREATORS_API_VERSION` (normalmente `3.2` per credenziali europee)
+- `AMAZON_PARTNER_TAG` (facoltativa; predefinita: `affariradar0b-21`)
+
+Il tag affiliato è già impostato nel codice e viene applicato ai link prodotto e alla ricerca Amazon. Il tag da solo non consente però di leggere il catalogo, i prezzi o le immagini: per questo serve l'accesso Amazon Creators API e la relativa coppia di credenziali. Se le credenziali non sono presenti, l'endpoint restituisce un catalogo vuoto e un messaggio esplicito, senza inventare offerte.
 
 Endpoint:
-- `GET /api/offers`: feed delle offerte.
-- `GET /api/public-routes/product-image?url=...`: proxy sicuro per immagini Telegram/Amazon.
+- `GET /api/offers`: catalogo Amazon ufficiale.
 - `GET /api/public-routes/amazon?asin=...` oppure `?q=...`: redirect affiliato Amazon.
+- `GET /api/public-routes/product-image?url=...`: proxy immagini mantenuto per compatibilità.
 
-Il feed si aggiorna automaticamente ogni 5 minuti e quando la pagina torna visibile.
+Il catalogo si aggiorna ogni 5 minuti e quando la pagina torna visibile.
 
 ## Funzioni Pricely
-- Hero originale chiaro/viola e sezione **BOMBA DELLA GIORNATA** con le 3 offerte globali migliori, in riquadro rosso.
+- Identità visiva chiara con palette viola, header bianco, card arrotondate e ombre leggere.
+- Sezione **BOMBA DELLA GIORNATA** con le 3 offerte globali dal maggiore sconto.
 - Fino a 3 offerte per categoria, ordinate per percentuale di sconto.
-- Categorie originali, ricerca con suggerimenti e filtri.
-- Schede prodotto con prezzi, immagini, sconto e link Amazon affiliato.
-- Lista dei desideri persistente in browser.
-- Matching wishlist solo sul feed Pricely, ASIN prima e titolo come fallback.
-- Nessuna soglia di sconto nella Lista dei desideri: per ogni prodotto viene selezionata l'offerta con sconto massimo disponibile.
-- Avvisi browser collegati ai prodotti salvati/inseriti. Le notifiche funzionano mentre Pricely è aperto; non è configurato un sistema push in background.
+- Categorie Pricely, ricerca con suggerimenti e filtri.
+- Schede prodotto con dati ricevuti da Amazon e link affiliati.
+- Lista dei desideri persistente nel browser.
+- Matching della wishlist tramite ASIN esatto e fallback sul titolo, con regole dedicate per evitare accessori TV.
+- Nessuna soglia di sconto nella Lista dei desideri: viene scelta la migliore offerta corrispondente presente nel catalogo.
+- Avvisi browser collegati ai prodotti salvati. Le notifiche funzionano mentre Pricely è aperto; non è configurato un sistema push in background.
 - PWA installabile su dispositivi compatibili.
 
-## Amazon Associates / Creators API
-Tag affiliato: `affariradar0b-21`.
+## Affiliazione
+Tag Amazon: `affariradar0b-21`.
 
-## Specifica Base44
-Il prompt completo per Base44 e i dettagli del sorgente originale recuperato sono in [PRICELY_BASE44_PROMPT.md](./PRICELY_BASE44_PROMPT.md).
-
-## Nota di rilascio
-Il build Vercel è stato verificato tramite il controllo commit Vercel. Il collegamento del dominio `pricely.site` e la verifica manuale del sito pubblicato restano passaggi separati.
+## Stato pubblicazione
+Il repository GitHub è la sorgente del codice. Il deployment Vercel e il collegamento del dominio `pricely.site` devono essere verificati separatamente; non considerare il sito pubblicato finché non è raggiungibile.
