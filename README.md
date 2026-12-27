@@ -16,8 +16,8 @@ npm run dev
 npm run build
 ```
 
-## Fonte offerte: Amazon.it
-`api/offers.js` utilizza esclusivamente l'API ufficiale Amazon Creators API (`https://creatorsapi.amazon/catalog/v1/searchItems`). Recupera titoli, immagini, prezzo attuale, prezzo di riferimento e risparmio dichiarati da Amazon. Deduplica i prodotti per ASIN e non genera offerte dimostrative.
+## Fonti offerte: Amazon.it e Awin
+`api/offers.js` utilizza l'API ufficiale Amazon Creators API (`https://creatorsapi.amazon/catalog/v1/searchItems`). Recupera titoli, immagini, prezzo attuale, prezzo di riferimento e risparmio dichiarati da Amazon. Deduplica i prodotti per ASIN e non genera offerte dimostrative.
 
 Variabili d'ambiente da configurare nel progetto Vercel:
 - `AMAZON_CREATORS_API_CLIENT_ID`
@@ -25,10 +25,10 @@ Variabili d'ambiente da configurare nel progetto Vercel:
 - `AMAZON_CREATORS_API_VERSION` (normalmente `3.2` per credenziali europee)
 - `AMAZON_PARTNER_TAG` (facoltativa; predefinita: `affariradar0b-21`)
 
-Il tag affiliato è già impostato nel codice e viene applicato ai link prodotto e alla ricerca Amazon. Il tag da solo non consente però di leggere il catalogo, i prezzi o le immagini: per questo serve l'accesso Amazon Creators API e la relativa coppia di credenziali. Se le credenziali non sono presenti, l'endpoint restituisce un catalogo vuoto e un messaggio esplicito, senza inventare offerte.
+Il tag affiliato è già impostato nel codice e viene applicato ai link prodotto e alla ricerca Amazon. Il tag da solo non consente però di leggere il catalogo, i prezzi o le immagini: per questo serve l'accesso Amazon Creators API e la relativa coppia di credenziali. Se le credenziali non sono presenti, l'endpoint restituisce comunque le offerte Awin disponibili, senza inventare prodotti o dati Amazon.
 
 Endpoint:
-- `GET /api/offers`: catalogo Amazon ufficiale.
+- `GET /api/offers`: catalogo ufficiale Amazon + Awin.
 - `GET /api/public-routes/amazon?asin=...` oppure `?q=...`: redirect affiliato Amazon.
 - `GET /api/public-routes/product-image?url=...`: proxy immagini mantenuto per compatibilità.
 
@@ -51,3 +51,6 @@ Tag Amazon: `affariradar0b-21`.
 
 ## Stato pubblicazione
 Il repository GitHub è la sorgente del codice. Il deployment Vercel e il collegamento del dominio `pricely.site` devono essere verificati separatamente; non considerare il sito pubblicato finché non è raggiungibile.
+
+## Feed Awin
+Il server legge `AWIN_PRODUCT_FEED_URL` dalle variabili segrete di Vercel. Il link è generato da Create-a-Feed con formato CSV (gzip), lingua italiana e colonne obbligatorie, prezzi originali, RRP e disponibilità. Il parser verifica ID publisher 3201924 nei link di tracciamento, merchant ID dei cataloghi scelti (Marco Cerullo, New Marine IT, Perletti), valuta EUR, esclusioni, prezzi positivi e differenza verificabile. Nessun URL privato o chiave è nel repository; il client riceve solo link di affiliazione pubblici. I prezzi di listino consigliati sono distinti dai prezzi originali. Se un feed non risponde, l'altra fonte continua a funzionare.

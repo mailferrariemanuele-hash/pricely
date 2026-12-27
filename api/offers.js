@@ -1,5 +1,5 @@
-// Pricely Amazon-only offers endpoint.
-// Uses only the official Amazon Creators API. No demo data or unverified sources.
+// Catalogo ufficiale Pricely: Amazon Creators API e feed Awin.
+import { awinConfigured, fetchAwinOffers } from '../lib/awin.js';
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
@@ -133,50 +133,25 @@ export async function searchAmazonProducts(query) {
   return { offers, configured: true };
 }
 
-export default async function handler(req, res) {
-  if (!configured()) {
-    res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({
-      offers: [],
-      configured: false,
-      sourceMode: "amazon-only",
-      sourceCount: 0,
-      amazonConfigured: false,
-      message: "Amazon Creators API non ancora collegata. Il referral affariradar0b-21 è già impostato; per recuperare prezzi, immagini e sconti reali servono le credenziali Creators API."
-    });
-  }
+async function fetchAmazonOffers() {
+  if (!configured()) return {offers:[],error:"Amazon Creators API non ancora collegata."};
   try {
-    const all = [];
-    const errors = [];
-    for (const [label, searchIndex, keywords] of CATEGORIES) {
-      try {
-        const products = await searchItems(keywords, searchIndex, 10);
-        all.push(...products.map(item => mapItem(item, label)).filter(Boolean));
-      } catch (error) {
-        errors.push(label + ": " + (error.message || "errore Amazon"));
-      }
-    }
-    const unique = [...new Map(all.map(item => [item.asin, item])).values()]
-      .sort((a, b) => b.discount - a.discount);
-    res.setHeader("Cache-Control", "public, max-age=120, s-maxage=120, stale-while-revalidate=300");
-    return res.status(200).json({
-      offers: unique,
-      configured: true,
-      sourceMode: "amazon-only",
-      sourceCount: unique.length ? 1 : 0,
-      amazonConfigured: true,
-      message: unique.length
-        ? (errors.length ? "Alcune categorie Amazon non sono temporaneamente disponibili." : "")
-        : (errors[0] || "Amazon non ha restituito offerte con sconto verificabile.")
-    });
-  } catch (error) {
-    res.setHeader("Cache-Control", "no-store");
-    return res.status(502).json({
-      offers: [],
-      configured: true,
-      sourceMode: "amazon-only",
-      amazonConfigured: true,
-      message: error.message || "Errore nel recupero delle offerte Amazon."
-    });
-  }
+    await accessToken();
+    const results = await Promise.allSettled(CATEGORIES.map(async ([label,index,keywords]) => {
+      const products = await searchItems(keywords,index,10);
+      return products.map(item=>mapItem(item,label)).filter(Boolean);
+    }));
+    const offers = [...new Map(results.flatMap(result=>result.status==="fulfilled"?result.value:[]).map(item=>[item.asin,{...item,observedAt:new Date().toISOString()}])).values()];
+    return {offers,error:offers.length?"":"Amazon non ha restituito offerte con sconto verificabile."};
+  } catch { return {offers:[],error:"Amazon: impossibile recuperare le offerte ufficiali."}; }
+}
+export default async function handler(req,res) {
+  const [amazon,awin] = await Promise.all([
+    fetchAmazonOffers(),
+    awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: feed non ancora collegato."})
+  ]);
+  const offers=[...amazon.offers,...awin.offers].sort((a,b)=>b.discount-a.discount);
+  const sourceCount=Number(amazon.offers.length>0)+Number(awin.offers.length>0);
+  res.setHeader("Cache-Control",offers.length?"public, max-age=120, s-maxage=120, stale-while-revalidate=180":"no-store");
+  return res.status(200).json({offers,configured:configured()||awinConfigured(),sourceMode:"amazon-awin",sourceCount,amazonConfigured:configured(),awinConfigured:awinConfigured(),amazonCount:amazon.offers.length,awinCount:awin.offers.length,message:[amazon.error,awin.error].filter(Boolean).join(" ")});
 }
