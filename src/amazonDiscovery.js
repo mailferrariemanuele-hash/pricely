@@ -1,7 +1,10 @@
 // Editorial Amazon catalogue searches. No price, availability, photo or saving claim.
-// Each model was identified in Amazon.it merchant listings. Search URLs are intentionally
-// not presented as direct ASIN links, because no exact ASIN is available from the source.
+// Known models from Amazon listings, recent Telegram signals, or the connected Awin catalogue.
+// Search URLs are intentionally
+// not presented as direct ASIN links unless an exact ASIN was observed in the public signals.
 export const AMAZON_DISCOVERY = {
+  "Moda": [["Helly Hansen Dubliner — giacca uomo","Helly Hansen Dubliner Jacket uomo","B01EOX0B7U"],["Wrangler Texas — jeans uomo Stonewash","Wrangler Texas Stonewash jeans uomo","B06X1BHYQR"],["TACVASEN — giacca invernale uomo","TACVASEN giacca invernale uomo nero","B07Z8Y4PLQ"]],
+  "Bellezza e cura persona": [["Babystar Shampoo Delicato 500 ml","Babystar Shampoo Delicato 500 ml"],["Babystar Crema Idratante 300 ml","Babystar Crema Idratante 300 ml"],["Neutrogena Crema Mani Idratante e Profumata 75 ml","Neutrogena crema mani idratante profumata 75 ml"]],
   "Elettronica": [
     [
       "Samsung Smart TV 27″ UE27F6000FUXZT",
