@@ -1,5 +1,5 @@
 // Pricely Amazon-only offers endpoint.
-// Uses the official Amazon Creators API. No demo data, scraping, Telegram, Awin or aggregators.
+// Uses only the official Amazon Creators API. No demo data or unverified sources.
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
