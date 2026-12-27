@@ -37,7 +37,7 @@ Il catalogo si aggiorna ogni 5 minuti e quando la pagina torna visibile.
 ## Funzioni Pricely
 - Identità visiva chiara con palette viola, header bianco, card arrotondate e ombre leggere.
 - Sezione **BOMBA DELLA GIORNATA** con le 3 offerte globali dal maggiore sconto.
-- Fino a 3 offerte per categoria, ordinate per percentuale di sconto.
+- Nove riquadri con tre posti ciascuno, ordinati per percentuale di sconto; le offerte mancanti non sono inventate.
 - Categorie Pricely, ricerca con suggerimenti e filtri.
 - Schede prodotto con dati ricevuti da Amazon e link affiliati.
 - Lista dei desideri persistente nel browser.
@@ -53,4 +53,4 @@ Tag Amazon: `affariradar0b-21`.
 Il repository GitHub è la sorgente del codice. Il deployment Vercel e il collegamento del dominio `pricely.site` devono essere verificati separatamente; non considerare il sito pubblicato finché non è raggiungibile.
 
 ## Feed Awin
-Il server legge `AWIN_PRODUCT_FEED_URL` dalle variabili segrete di Vercel. Il link è generato da Create-a-Feed con formato CSV (gzip), lingua italiana e colonne obbligatorie, prezzi originali, RRP e disponibilità. Il parser verifica ID publisher 3201924 nei link di tracciamento, merchant ID dei cataloghi scelti (Marco Cerullo, New Marine IT, Perletti), valuta EUR, esclusioni, prezzi positivi e differenza verificabile. Nessun URL privato o chiave è nel repository; il client riceve solo link di affiliazione pubblici. I prezzi di listino consigliati sono distinti dai prezzi originali. Se un feed non risponde, l'altra fonte continua a funzionare.
+Il server legge `AWIN_PRODUCT_FEED_URL` e, se presente, `AWIN_EXTRA_FEED_URL` dalle variabili segrete di Vercel. Il secondo catalogo comprende solo cosmetici consentiti di Guenda e mobili di Dowinx EU; i feed sono caricati in parallelo e gestiti indipendentemente. Il link è generato da Create-a-Feed con formato CSV (gzip), lingua italiana e colonne obbligatorie, prezzi originali, RRP e disponibilità. Il parser verifica ID publisher 3201924 nei link di tracciamento, merchant ID dei cataloghi scelti (Marco Cerullo, New Marine IT, Perletti, Guenda e Dowinx EU), valuta EUR, esclusioni, prezzi positivi e differenza verificabile. Nessun URL privato o chiave è nel repository; il client riceve solo link di affiliazione pubblici. I prezzi di listino consigliati sono distinti dai prezzi originali. Se un feed non risponde, l'altra fonte continua a funzionare.
