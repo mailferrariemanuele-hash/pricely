@@ -7,7 +7,31 @@ const pct=o=>Number(o.discount)>0?Math.round(Number(o.discount)):Number(o.oldPri
 const amazon=o=>{const a=String(o.asin||"").toUpperCase();return /^[A-Z0-9]{10}$/.test(a)?"https://www.amazon.it/dp/"+a+"?tag="+TAG:"https://www.amazon.it/s?k="+encodeURIComponent(o.searchTerm||o.title||"offerte")+"&tag="+TAG};
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 function findOffer(w,offers){const asin=String(w.asin||"").toUpperCase();if(asin){const exact=offers.filter(o=>String(o.asin||"").toUpperCase()===asin);if(exact.length)return exact.sort((a,b)=>pct(b)-pct(a))[0]}const title=String(w.title||"");const isTv=/\b(tv|televisore|televisori|television|televisione|led|oled|qled)\b/i.test(title);if(isTv){const tvs=offers.filter(o=>{const t=norm(o.amazonTitle||o.title);if(/fire tv stick|soundbar|altoparlanti|speaker|telecomando|staffa|supporto tv|cavo hdmi|monitor/.test(t))return false;return /\b(smart tv|tv|televisore|television|televisione)\b/.test(t)||(/\b(oled|qled|mini led)\b/.test(t)&&/\b(43|50|55|65|75|85|4k)\b/.test(t))});return tvs.sort((a,b)=>pct(b)-pct(a))[0]||null}const words=norm(title).split(" ").filter(x=>x.length>2);if(!words.length)return null;return offers.filter(o=>words.every(x=>norm(o.amazonTitle||o.title).includes(x))).sort((a,b)=>pct(b)-pct(a))[0]||null}
-function Card({o,saved,toggle,featured=false}){const url=o.merchantUrl||(o.merchant==="Amazon.it"?amazon(o):"");return <article className={"product-card "+(featured?"featured-card":"")}><button className={"save-product "+(saved?"saved":"")} onClick={()=>toggle(o.id)} aria-label="Lista dei desideri"><Heart size={19} fill={saved?"currentColor":"none"}/></button><div className="product-photo">{o.image?<img src={o.image} alt={o.title} loading="lazy"/>:<ShoppingBag size={40}/>}</div><div className="product-details"><div className="product-tags"><b className="discount-tag">-{pct(o)}%</b><span>{o.merchant||"Negozio"}</span></div><h3>{o.title}</h3><div className="product-price"><strong>{money(o.price)}</strong>{Number(o.oldPrice)>Number(o.price)&&<del title={o.referenceLabel||"Prezzo di riferimento del negozio"}>{money(o.oldPrice)}</del>}</div>{o.referenceLabel&&<small style={{fontSize:"10px",color:"#647084",marginTop:4}}>{o.referenceLabel}</small>}{url?<a className={featured?"buy-button buy-red":"buy-button"} href={url} target="_blank" rel="sponsored nofollow noreferrer">{o.merchant==="Amazon.it"?"Compra su Amazon":"Vai al negozio"} <ArrowUpRight size={16}/></a>:<span className="buy-button" style={{opacity:.55,cursor:"not-allowed"}} aria-disabled="true">Link non collegato · anteprima</span>}</div></article>}
+function ProductPhoto({o,featured=false}){
+  // Use only images belonging to the very same product record. Never search for or substitute an image of another variant.
+  const sources=[...new Set([o.image,o.imageFallback].filter(Boolean))];
+  const [index,setIndex]=useState(0);
+  const image=sources[index];
+  return <div className="product-photo">
+    {image?<img key={image} src={image} alt={o.title} loading={featured?"eager":"lazy"} decoding="async" onError={()=>setIndex(v=>Math.max(v,index+1))}/>:<div className="product-photo-unavailable"><ShoppingBag size={30}/><span>Foto prodotto non disponibile</span></div>}
+  </div>
+}
+function Card({o,saved,toggle,featured=false}){
+  const url=o.merchantUrl||(o.merchant==="Amazon.it"?amazon(o):"");
+  return <article className={"product-card "+(featured?"featured-card":"")}>
+    <ProductPhoto key={o.id+":"+o.image+":"+o.imageFallback} o={o} featured={featured}/>
+    <button className={"save-product "+(saved?"saved":"")} onClick={()=>toggle(o.id)} aria-label={saved?"Rimuovi dalla lista dei desideri":"Aggiungi alla lista dei desideri"} aria-pressed={saved}><Heart size={19} fill={saved?"currentColor":"none"}/></button>
+    <div className="product-details">
+      <div className="product-tags"><b className="discount-tag">-{pct(o)}%</b><span>{o.merchant||"Negozio"}</span></div>
+      <h3 title={o.title}>{o.title}</h3>
+      <div className="product-price-block">
+        <div className="product-price"><strong>{money(o.price)}</strong>{Number(o.oldPrice)>Number(o.price)&&<del title={o.referenceLabel||"Prezzo di riferimento del negozio"}>{money(o.oldPrice)}</del>}</div>
+        {o.referenceLabel&&<small className="product-reference">{o.referenceLabel}</small>}
+      </div>
+      {url?<a className={featured?"buy-button buy-red":"buy-button"} href={url} target="_blank" rel="sponsored nofollow noreferrer">{o.merchant==="Amazon.it"?"Compra su Amazon":"Vai al negozio"} <ArrowUpRight size={16}/></a>:<span className="buy-button" style={{opacity:.55,cursor:"not-allowed"}} aria-disabled="true">Link non collegato</span>}
+    </div>
+  </article>
+}
 function WishRow({w,remove}){const url=w.offer?.merchantUrl||(w.offer?.merchant==="Amazon.it"?amazon(w.offer):"");return <div className="wish-row"><div className="wish-main"><span className="wish-heart"><Heart size={17}/></span><div><strong>{w.title}</strong><small>{w.offer?"Migliore offerta nel feed Pricely: -"+pct(w.offer)+"% · "+(w.offer.merchant||"negozio"):"Nessuna offerta corrispondente al momento"}</small></div></div><div className="wish-actions">{url&&<a href={url} target="_blank" rel="sponsored nofollow noreferrer">Apri offerta <ExternalLink size={14}/></a>}<button onClick={()=>remove(w.id)}><Trash2 size={16}/></button></div></div>}
 export default function App(){
 const [offers,setOffers]=useState([]),[feed,setFeed]=useState({loading:true,message:"",sourceCount:0,scannedPosts:0}),[preferencesLoaded,setPreferencesLoaded]=useState(false),[category,setCategory]=useState("Tutte"),[query,setQuery]=useState(""),[showSearchSuggestions,setShowSearchSuggestions]=useState(false),[minDiscount,setMinDiscount]=useState("0"),[saved,setSaved]=useState([]),[wishes,setWishes]=useState([]),[wishText,setWishText]=useState(""),[showWishlist,setShowWishlist]=useState(false),[mobileMenu,setMobileMenu]=useState(false),[permission,setPermission]=useState("default"),[showNotice,setShowNotice]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[showInstall,setShowInstall]=useState(false),[lastUpdate,setLastUpdate]=useState(null);
