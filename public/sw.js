@@ -21,7 +21,7 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("fetch",event=>{
  const request=event.request,url=new URL(request.url);
- if(request.method!=="GET"||url.origin!==self.location.origin||url.pathname.startsWith("/api/"))return;
+ if(request.method!=="GET"||url.origin!==self.location.origin||url.pathname.startsWith("/api/")||["/robots.txt","/sitemap.xml"].includes(url.pathname))return;
  if(request.mode==="navigate"){
   event.respondWith((async()=>{
    try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE);await cache.put("/",response.clone())}return response}
