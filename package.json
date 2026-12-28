@@ -1,1 +1,21 @@
-{"name":"pricely","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"vite":"latest","@vitejs/plugin-react":"latest","react":"latest","react-dom":"latest","lucide-react":"latest"}}
+{
+  "name": "pricely",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vite": "latest",
+    "@vitejs/plugin-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "lucide-react": "latest",
+    "@vercel/schedules": "0.1.0",
+    "sharp": "^0.34.5",
+    "qrcode": "^1.5.4"
+  }
+}

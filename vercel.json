@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "pricely-daily-social": {
+      "schedule": "0 6 * * *",
+      "timezone": "Europe/Rome",
+      "function": "api/daily-social"
+    }
+  },
+  "functions": {
+    "api/daily-social.js": {
+      "maxDuration": 300,
+      "experimentalTriggers": [{"type":"schedule/v1beta"}]
+    }
+  }
+}

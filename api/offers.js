@@ -146,7 +146,7 @@ async function fetchAmazonOffers() {
     return {offers,error:offers.length?"":"Amazon non ha restituito offerte con sconto verificabile."};
   } catch { return {offers:[],error:"Amazon: impossibile recuperare le offerte ufficiali."}; }
 }
-export default async function handler(req,res) {
+export async function collectOffers() {
   const [amazon,awin,telegram] = await Promise.all([
     fetchAmazonOffers(),
     awinConfigured()?fetchAwinOffers().then(offers=>({offers,error:offers.length?"":"Awin: nessuna offerta con sconto verificabile nei cataloghi collegati."})).catch(()=>({offers:[],error:"Awin: feed temporaneamente non disponibile."})):Promise.resolve({offers:[],error:"Awin: in attesa dei feed delle grandi catene affiliate."}),
@@ -154,6 +154,11 @@ export default async function handler(req,res) {
   ]);
   const offers=[...amazon.offers,...awin.offers].sort((a,b)=>b.discount-a.discount);
   const sourceCount=Number(amazon.offers.length>0)+Number(awin.offers.length>0);
-  res.setHeader("Cache-Control",offers.length?"public, max-age=120, s-maxage=120, stale-while-revalidate=180":"no-store");
-  return res.status(200).json({offers,configured:configured()||awinConfigured(),sourceMode:"amazon-awin",sourceCount,amazonConfigured:configured(),awinConfigured:awinConfigured(),amazonCount:amazon.offers.length,awinCount:awin.offers.length,amazonSignals:telegram.signals,telegramChannels:telegram.channels,message:[amazon.error,awin.error].filter(Boolean).join(" ")});
+  return {offers,configured:configured()||awinConfigured(),sourceMode:"amazon-awin",sourceCount,amazonConfigured:configured(),awinConfigured:awinConfigured(),amazonCount:amazon.offers.length,awinCount:awin.offers.length,amazonSignals:telegram.signals,telegramChannels:telegram.channels,message:[amazon.error,awin.error].filter(Boolean).join(" ")};
 }
+export default async function handler(req,res) {
+  const result=await collectOffers();
+  res.setHeader("Cache-Control",result.offers.length?"public, max-age=120, s-maxage=120, stale-while-revalidate=180":"no-store");
+  return res.status(200).json(result);
+}
+
