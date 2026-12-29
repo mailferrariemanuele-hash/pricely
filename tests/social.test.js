@@ -14,10 +14,13 @@ test('direct product link and caption contain actual offer and affiliate disclos
  assert.equal(u.searchParams.has('name'),false);
  const signal={...o,asin:'B0FSYC4DL2',merchant:'Amazon.it',title:'Maglione prova',sourceMode:'telegram-signal',sourceUrl:'https://t.me/prova/123',referenceLabel:'Prezzo di riferimento segnalato'};
  const text=caption(signal,date);
- assert.equal((text.match(/https?:\/\/\S+/g)||[]).length,1);
+ assert.deepEqual(text.match(/https?:\/\/\S+/g),['https://pricely.site']);
+ assert.match(text,/Link in bio/);
  assert.ok(!/Amazon\.it|t\.me|Prezzo di riferimento/i.test(text));
  assert.match(text,/Rilevato da segnalazione:/);
- assert.equal(new URL(postedOfferLink({caption:text})).searchParams.get('offer'),signal.asin);
+ assert.equal(postedOfferLink({caption:text}),null);
+ assert.equal(offerForExistingPost({caption:text},[signal,{...signal,id:'dup',asin:'B0CL9625YG'}]),null);
+ assert.equal(offerForExistingPost({caption:text},[{...signal,price:200}]),null);
  assert.equal(offerForExistingPost({caption:text},[signal]),signal);
  assert.equal(offerForExistingPost({caption:'https://pricely.site/?offer='+signal.asin+'&name=prova'},[signal]),signal);
  assert.equal(postedOfferLink({caption:'https://www.amazon.it/dp/'+signal.asin}),null);
