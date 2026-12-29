@@ -488,3 +488,29 @@ main{width:100%;max-width:none;padding:0;margin:0}
 .pwa-install-actions a.primary-button{text-decoration:none;box-sizing:border-box;cursor:pointer}
 .pwa-install-help{margin:0 0 14px!important;padding:10px 12px;border-radius:10px;background:#f4effe;color:#514469!important;font-size:12px!important;line-height:1.55!important}
 .pwa-install-later{min-height:44px;border:1px solid #e8e1f3;background:#fff;color:#514469;font-size:13px}
+
+/* Personal preferences replace the decorative hero mockup. */
+.hero-preferences{width:min(100%,410px);min-width:0;justify-self:center;align-self:center;background:#fff;color:#16182a;border-radius:22px;padding:22px;box-shadow:0 0 0 9px #ffffff17,0 23px 56px #08071840;text-align:left}
+.preferences-heading{display:flex;align-items:center;gap:10px}
+.preferences-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#efe7ff;color:#7836e7}
+.hero-preferences h2{margin:0;color:#17172b;font-size:clamp(17px,1.8vw,22px);font-weight:900;letter-spacing:-.55px;line-height:1.15}
+.hero-preferences .preferences-description{color:#596174;margin:12px 0 15px;font-size:13px;line-height:1.5}
+.preferences-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.preferences-option{min-width:0;min-height:43px;display:flex;align-items:center;gap:6px;border:1px solid #e8e4f1;background:#f9f8fc;color:#292439;border-radius:10px;text-align:left;padding:7px;font-size:11px;font-weight:700;line-height:1.25;transition:background .15s,border-color .15s}
+.preferences-option>svg{flex:none;color:#74678b}
+.preferences-option>span:first-of-type{flex:1;min-width:0;overflow-wrap:break-word}
+.preferences-check{flex:0 0 14px;height:14px;display:grid;place-items:center;border:1px solid #c9c1d9;border-radius:4px;color:#fff;background:#fff}
+.preferences-option:hover{border-color:#a983f1;background:#f3edfe}
+.preferences-option.selected{background:#f0e9ff;border-color:#9565ed;color:#6023c4}
+.preferences-option.selected>svg{color:#7836e7}
+.preferences-option.selected .preferences-check{background:#7836e7;border-color:#7836e7}
+.preferences-actions{display:flex;gap:10px;align-items:center;margin-top:15px}
+.preferences-save{flex:1;min-width:0;min-height:42px;border:0;border-radius:11px;background:linear-gradient(120deg,#8b3bf0,#7836e7);color:white;display:flex;gap:7px;align-items:center;justify-content:center;font-size:12px;font-weight:800;padding:10px}
+.preferences-save:hover{background:#6d28d9}
+.preferences-reset{flex:none;border:0;background:transparent;color:#692ac6;padding:10px 0;font-weight:700;font-size:11px}
+.preferences-reset:hover{text-decoration:underline}
+.preferences-status{min-height:16px;margin-top:9px;color:#645a77;font-size:11px;text-align:center;line-height:1.4}
+.hero-preferences button:focus-visible{outline:2px solid #7836e7;outline-offset:2px}
+@media(min-width:651px) and (max-width:1000px){.hero-preferences{padding:15px}.preferences-options{gap:5px}.preferences-option{padding:6px;gap:4px}.preferences-option>svg{width:13px}.preferences-check{flex-basis:12px;height:12px}.preferences-check svg{width:10px}.preferences-heading{gap:8px}.preferences-icon{flex-basis:32px;height:32px}.preferences-icon svg{width:17px}.hero-preferences .preferences-description{font-size:12px}}
+@media(max-width:650px){.hero-preferences{width:100%;max-width:460px;padding:19px;box-shadow:0 0 0 5px #ffffff15,0 12px 30px #08071840}.preferences-option{min-height:44px;font-size:12px}.hero-preferences h2{font-size:20px}}
+@media(max-width:370px){.hero-preferences{padding:14px}.preferences-option{font-size:11px;gap:4px;padding:6px}.preferences-option>svg{width:13px}.preferences-check{flex-basis:12px;height:12px}}

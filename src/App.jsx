@@ -5,6 +5,7 @@ import {buildSearchCatalog,searchCatalog} from "./catalogSearch.js";
 import {validWishAsin,wishlistDiscount,productWish,sameWish,wishlistInput,wishlistOffer,legacyProduct} from "./wishlist.js";
 import {mobileInstallPlatform,shouldInviteInstall,isEmbeddedBrowser,installRoute,androidChromeInstallLink} from "./pwaInstall.js";
 import {HOUSEHOLD_CATEGORY} from "../lib/household.js";
+import {normalizePreferred,prioritizeCategories,readPreferredCategories,writePreferredCategories} from "./categoryPreferences.js";
 const TAG="affariradar0b-21";
 const CATS=[["Tutte",Sparkles],["Elettronica",Smartphone],["Casa e cucina",Home],[HOUSEHOLD_CATEGORY,SprayCan],["Informatica",Laptop],["Moda",Shirt],["Bellezza e cura persona",Sparkles],["Sport e tempo libero",Dumbbell],["Giochi e giocattoli",Gamepad2],["Auto e moto",Bike],["Altre occasioni",Tag]];
 const money=v=>Number(v)>0?new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(v)):"Prezzo n.d.";
@@ -81,8 +82,31 @@ function WishRow({w,remove,loading}){
     </div>:<p className="wish-unavailable">{loading?"Ricerca dell'offerta in corso…":"Nessuna offerta corrispondente al momento. Il prodotto resta nella lista."}</p>}
   </article>
 }
+function CategoryPreferences({preferred,onSave}){
+  const [draft,setDraft]=useState(preferred);
+  const [status,setStatus]=useState(preferred.length?"Preferenze salvate":"");
+  const changed=JSON.stringify(draft)!==JSON.stringify(preferred);
+  const toggle=id=>{setDraft(previous=>previous.includes(id)?previous.filter(c=>c!==id):[...previous,id]);setStatus("");};
+  const save=value=>{
+    const persisted=onSave(value);
+    setDraft(value);
+    setStatus(persisted?(value.length?"Preferenze salvate":"Ordine originale ripristinato"):"Preferenze applicate per questa visita");
+  };
+  return <section className="hero-preferences" aria-labelledby="category-preferences-title">
+    <div className="preferences-heading"><span className="preferences-icon" aria-hidden="true"><SlidersHorizontal size={21}/></span><h2 id="category-preferences-title">Personalizza il tuo Pricely</h2></div>
+    <p className="preferences-description">Scegli le categorie che ti interessano: le vedrai per prime a ogni visita.</p>
+    <div className="preferences-options" role="group" aria-label="Categorie preferite">
+      {CATS.filter(([id])=>id!=="Tutte").map(([id,Icon])=><button type="button" className={"preferences-option"+(draft.includes(id)?" selected":"")} aria-pressed={draft.includes(id)} key={id} onClick={()=>toggle(id)}><Icon size={15} aria-hidden="true"/><span>{id}</span><span className="preferences-check" aria-hidden="true">{draft.includes(id)&&<Check size={12} strokeWidth={3}/>}</span></button>)}
+    </div>
+    <div className="preferences-actions"><button type="button" className="preferences-save" onClick={()=>save(draft)}><Check size={16} aria-hidden="true"/> Salva preferenze</button>{(draft.length>0||preferred.length>0)&&<button type="button" className="preferences-reset" onClick={()=>save([])}>Ripristina</button>}</div>
+    <div className="preferences-status" role="status">{status|| (changed?"Salva per applicare le modifiche":"Nessun account necessario")}</div>
+  </section>;
+}
 export default function App(){
 const [offers,setOffers]=useState([]),[amazonSignals,setAmazonSignals]=useState([]),[feed,setFeed]=useState({loading:true,message:"",sourceCount:0,scannedPosts:0}),[preferencesLoaded,setPreferencesLoaded]=useState(false),[category,setCategory]=useState("Tutte"),[query,setQuery]=useState(""),[showSearchSuggestions,setShowSearchSuggestions]=useState(false),[minDiscount,setMinDiscount]=useState("0"),[saved,setSaved]=useState([]),[wishes,setWishes]=useState([]),[wishText,setWishText]=useState(""),[showWishlist,setShowWishlist]=useState(()=>new URLSearchParams(location.search).get("view")==="wishlist"),[mobileMenu,setMobileMenu]=useState(false),[permission,setPermission]=useState("default"),[showNotice,setShowNotice]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[showInstall,setShowInstall]=useState(false),[lastUpdate,setLastUpdate]=useState(null);
+const [preferredCategories,setPreferredCategories]=useState(()=>readPreferredCategories(CATS));
+const orderedCategories=useMemo(()=>prioritizeCategories(CATS,preferredCategories),[preferredCategories]);
+const saveCategoryPreferences=value=>{const valid=normalizePreferred(value,CATS);setPreferredCategories(valid);return writePreferredCategories(valid,CATS);};
 const [categoryJump,setCategoryJump]=useState(null),[installHelp,setInstallHelp]=useState(false);
 const [searchRequest,setSearchRequest]=useState(()=>{const p=new URLSearchParams(location.search),id=p.get("offer");return id&&id.length<=180?{offerId:id,term:p.get("name")?.slice(0,250)||"Offerta del giorno"}:null;});
 const [standalone,setStandalone]=useState(standaloneMode),[online,setOnline]=useState(()=>navigator.onLine);
@@ -121,7 +145,7 @@ useEffect(()=>{if(preferencesLoaded)localStorage.setItem("pricely_saved",JSON.st
 const items=useMemo(()=>offers.map(o=>({...o,id:o.id||o.asin||o.sourceUrl||o.title,discount:pct(o),category:o.category||"Altre occasioni"})).filter(o=>o.title&&Number(o.price)>0),[offers]);
 const filtered=useMemo(()=>items.filter(o=>(category==="Tutte"||o.category===category)&&pct(o)>=Number(minDiscount)).sort((a,b)=>pct(b)-pct(a)),[items,category,minDiscount]);
 const top=useMemo(()=>{const officialAsins=new Set(items.map(o=>o.asin).filter(Boolean));return [...items,...amazonSignals.filter(o=>o.asin&&o.image&&Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)&&!officialAsins.has(o.asin))].sort((a,b)=>pct(b)-pct(a)).slice(0,3)},[items,amazonSignals]);
-const sections=CATS.filter(([c])=>c!=="Tutte"&&(category==="Tutte"||category===c)).map(([id,Icon])=>{
+const sections=orderedCategories.filter(([c])=>c!=="Tutte"&&(category==="Tutte"||category===c)).map(([id,Icon])=>{
   const offers=filtered.filter(o=>o.category===id).slice(0,3);
   const knownTitles=new Set(offers.map(o=>norm(o.title)));
   const knownAsins=new Set(items.map(o=>o.asin).filter(Boolean));
@@ -222,8 +246,8 @@ return <div className={"site-shell"+(standalone?" is-installed":"")}>
 <main><section className="hero"><div className="hero-inner"><div className="hero-copy"><p className="hero-kicker"><Sparkles size={14}/> IL RADAR DELLE OCCASIONI</p><h1>Quando il prezzo crolla, <span>Pricely lo trova.</span></h1><p className="hero-description"><span>Scopri le offerte Amazon di oggi e gli sconti dei negozi partner, categoria per categoria.</span><span>Non perderti la <b>Bomba della giornata</b>: le tre migliori offerte del momento.</span><span className="hero-wishlist-highlight"><Bell size={17} aria-hidden="true"/><strong>Salva i prodotti che desideri e attiva gli avvisi per non perdere le migliori offerte.</strong></span></p><div className="search-wrap hero-search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setShowSearchSuggestions(false)}}><div className="search-box"><Search size={18}/><input id="hero-search-input" aria-label="Cerca un prodotto" value={query} onFocus={()=>setShowSearchSuggestions(true)} onChange={e=>{setQuery(e.target.value);setShowSearchSuggestions(true)}} onKeyDown={e=>{if(e.key==="Enter")runSearch();if(e.key==="Escape")setShowSearchSuggestions(false)}} placeholder="Es. TV, cuffie, smartphone..."/>{query&&<button className="clear-search" aria-label="Svuota ricerca" onClick={clearSearch}><X size={15}/></button>}<button className="hero-search-button" onClick={()=>runSearch()}>Trova offerte</button></div>{showSearchSuggestions&&query.trim()&&<div className="search-suggestions">
   {feed.loading&&!searchSuggestions.length?<div className="search-suggestion-status"><LoaderCircle className="spin" size={14}/> Caricamento catalogo…</div>:searchSuggestions.map(o=><button key={o.id||o.asin} onMouseDown={e=>e.preventDefault()} onClick={()=>runSearch(o.title)}><span>{o.title}</span><b>{pct(o)>0?"-"+pct(o)+"%":Number(o.price)>0?money(o.price):"Segnalato"}</b></button>)}
   <button className="search-view-all" onMouseDown={e=>e.preventDefault()} onClick={()=>runSearch()}><span>{matchingSuggestions.length===1?"Mostra il risultato":matchingSuggestions.length?"Mostra tutti i "+matchingSuggestions.length+" risultati":"Cerca nel catalogo: "+query}</span><Search size={16}/></button>
-</div>}</div><div className="hero-benefits"><span><Check size={12}/> Nicchie selezionate</span><span><Check size={12}/> Lista dei desideri</span><span><Check size={12}/> Avvisi sui ribassi</span></div></div><div className="radar-visual"><div className="radar-card"><div className="radar-head"><strong>Ricerca prezzi sul web</strong><span>RICERCA WEB</span></div><div className="radar-panel"><div className="radar-source"><span className="radar-tag"><Tag size={32} strokeWidth={2.2}/></span><strong>Offerte Amazon e Awin</strong><small>Prezzi e sconti dai partner</small></div></div><h3>Confronta le offerte disponibili</h3><p>Confronta prezzi e offerte lampo dei negozi partner prima di acquistare.</p><div className="radar-links"><button onClick={()=>document.getElementById("hero-search-input")?.focus()}>Cerca offerte adesso</button><a href="#offerte">Apri risultati <ArrowUpRight size={12}/></a></div></div><button className="radar-notice" onClick={()=>setShowWishlist(true)}><strong><Bell size={15}/> Prezzo monitorato</strong><small>La tua prossima occasione</small></button></div></div></section><div className="page-content">
-<section className="explore" id="categorie"><div className="section-heading"><div><p className="section-kicker">ESPLORA</p><h2>La tua passione, al prezzo giusto.</h2></div></div><div className="category-pills">{CATS.map(([id,Icon])=><button key={id} className={!searchRequest&&category===id?"category-pill active":"category-pill"} aria-pressed={!searchRequest&&category===id} aria-controls={searchRequest?"risultati-ricerca":"category-results"} onClick={()=>selectCategory(id)}><span className="category-icon"><Icon size={15} strokeWidth={1.9}/></span><span>{id}</span></button>)}</div></section>
+</div>}</div><div className="hero-benefits"><span><Check size={12}/> Nicchie selezionate</span><span><Check size={12}/> Lista dei desideri</span><span><Check size={12}/> Avvisi sui ribassi</span></div></div><CategoryPreferences preferred={preferredCategories} onSave={saveCategoryPreferences}/></div></section><div className="page-content">
+<section className="explore" id="categorie"><div className="section-heading"><div><p className="section-kicker">ESPLORA</p><h2>La tua passione, al prezzo giusto.</h2></div></div><div className="category-pills">{orderedCategories.map(([id,Icon])=><button key={id} className={!searchRequest&&category===id?"category-pill active":"category-pill"} aria-pressed={!searchRequest&&category===id} aria-controls={searchRequest?"risultati-ricerca":"category-results"} onClick={()=>selectCategory(id)}><span className="category-icon"><Icon size={15} strokeWidth={1.9}/></span><span>{id}</span></button>)}</div></section>
 <section className="selection-section" id="offerte">{searchRequest?<section id="risultati-ricerca" className="search-results" tabIndex={-1} aria-labelledby="search-results-title">
 <div className="search-results-header">
   <div className="search-results-heading"><span className="search-results-icon" aria-hidden="true"><Search size={23} strokeWidth={2}/></span><div className="search-results-title-block"><h2 id="search-results-title">{searchRequest.offerId?"Offerta del giorno":"Risultati della ricerca"}</h2><p className="search-results-query">“{searchRequest.term}”</p></div></div>
