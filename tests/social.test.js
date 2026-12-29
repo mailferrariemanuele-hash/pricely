@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rankCandidates,linkFor,caption,signCard,readCard,dayRome,inspectInstagram,publish,PROFILE} from '../lib/social.js';
+import {rankCandidates,linkFor,caption,signCard,readCard,dayRome,inspectInstagram,publish,PROFILE,postedOfferLink,offerForExistingPost} from '../lib/social.js';
 
 const date=dayRome(),now=Date.now();
 const o={id:'awin:10139:1',title:'TV prova',category:'Elettronica',price:100,oldPrice:500,merchant:'Unieuro',merchantUrl:'https://www.awin1.com/abc',image:'https://www.unieuro.it/img.jpg',sourceMode:'awin',observedAt:new Date(now).toISOString()};
@@ -9,8 +9,18 @@ test('rank real pairs, exclude conditional, obsolete and incomplete',()=>{
  assert.deepEqual(rankCandidates({offers:[...bad,{...o,id:'second',price:250},o]},now).map(x=>x.id),[o.id,'second']);
 });
 test('direct product link and caption contain actual offer and affiliate disclosure',()=>{
- const u=new URL(linkFor(o));assert.equal(u.hostname,'pricely.site');assert.equal(u.searchParams.get('offer'),o.id);
+ const u=new URL(linkFor(o));assert.equal(u.hostname,'www.pricely.site');assert.equal(u.searchParams.get('offer'),o.id);
  assert.match(caption(o,date),/-80%/);assert.match(caption(o,date),/affiliazione/);
+ assert.equal(u.searchParams.has('name'),false);
+ const signal={...o,asin:'B0FSYC4DL2',merchant:'Amazon.it',title:'Maglione prova',sourceMode:'telegram-signal',sourceUrl:'https://t.me/prova/123',referenceLabel:'Prezzo di riferimento segnalato'};
+ const text=caption(signal,date);
+ assert.equal((text.match(/https?:\/\/\S+/g)||[]).length,1);
+ assert.ok(!/Amazon\.it|t\.me|Prezzo di riferimento/i.test(text));
+ assert.match(text,/Rilevato da segnalazione:/);
+ assert.equal(new URL(postedOfferLink({caption:text})).searchParams.get('offer'),signal.asin);
+ assert.equal(offerForExistingPost({caption:text},[signal]),signal);
+ assert.equal(offerForExistingPost({caption:'https://pricely.site/?offer='+signal.asin+'&name=prova'},[signal]),signal);
+ assert.equal(postedOfferLink({caption:'https://www.amazon.it/dp/'+signal.asin}),null);
 });
 test('photo link signed and tampering rejected',()=>{
  process.env.INSTAGRAM_ACCESS_TOKEN='test-token-not-a-real-secret';
