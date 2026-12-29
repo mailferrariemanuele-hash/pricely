@@ -9,13 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "vite": "latest",
+    "@ffmpeg-installer/linux-x64": "4.1.0",
+    "@vercel/schedules": "0.1.0",
     "@vitejs/plugin-react": "latest",
+    "lucide-react": "latest",
+    "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "latest",
-    "@vercel/schedules": "0.1.0",
     "sharp": "^0.34.5",
-    "qrcode": "^1.5.4"
+    "vite": "latest"
   }
 }

@@ -10,7 +10,24 @@
   "functions": {
     "api/daily-social.js": {
       "maxDuration": 300,
-      "experimentalTriggers": [{"type":"schedule/v1beta"}]
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
+    "api/tiktok-daily.js": {
+      "maxDuration": 60
+    },
+    "api/tiktok-video.js": {
+      "maxDuration": 60,
+      "includeFiles": "{node_modules/@ffmpeg-installer/linux-x64/ffmpeg,lib/assets/tiktok-music.mp3}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/tiktok-video.mp4",
+      "destination": "/api/tiktok-video"
+    }
+  ]
 }
