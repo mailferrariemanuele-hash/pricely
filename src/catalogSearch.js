@@ -11,6 +11,7 @@ const GROUPS=[
   ["cuffia","cuffie","auricolare","auricolari"],
   ["frigorifero","frigoriferi","frigo"],
   ["aspirapolvere","aspiratore"],
+  ["detersivo","detersivi","detergente","detergenti"],
   ["bicicletta","biciclette","bici"],
 ];
 const STOP=new Set(["il","lo","la","i","gli","le","un","uno","una","di","da","del","della","per","con","e","in","a"]);

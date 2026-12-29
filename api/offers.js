@@ -1,6 +1,7 @@
 // Catalogo ufficiale Pricely: Amazon Creators API e feed Awin.
 import { awinConfigured, fetchAwinOffers } from '../lib/awin.js';
 import { scanTelegramSignals } from '../lib/telegram.js';
+import {HOUSEHOLD_CATEGORY,isHouseholdConsumable} from '../lib/household.js';
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
@@ -16,6 +17,8 @@ const TOKEN_URL = TOKEN_VERSION.startsWith("3.1")
 const CATEGORIES = [
   ["Elettronica", "Electronics", "offerte elettronica"],
   ["Casa e cucina", "HomeAndKitchen", "offerte casa cucina"],
+  [HOUSEHOLD_CATEGORY, "All", "detersivi"],
+  [HOUSEHOLD_CATEGORY, "All", "carta igienica"],
   ["Informatica", "Computers", "offerte informatica computer"],
   ["Moda", "Fashion", "offerte moda abbigliamento"],
   ["Bellezza e cura persona", "Beauty", "offerte bellezza cura persona"],
@@ -53,6 +56,7 @@ async function accessToken() {
 }
 
 function categoryOf(name, title = "") {
+  if(isHouseholdConsumable(title||name))return HOUSEHOLD_CATEGORY;
   const t = (String(name) + " " + String(title)).toLowerCase();
   if (/smartphone|iphone|televis|\btv\b|oled|qled|cuffie|speaker|console|tablet/.test(t)) return "Elettronica";
   if (/notebook|laptop|computer|monitor|stampante|ssd|mouse|tastiera|router/.test(t)) return "Informatica";
@@ -65,7 +69,7 @@ function categoryOf(name, title = "") {
   return "Altre occasioni";
 }
 
-function mapItem(item, fallbackCategory) {
+export function mapItem(item, fallbackCategory) {
   const listing = item?.offersV2?.listings?.find(x => x?.price?.money?.amount > 0);
   const current = Number(listing?.price?.money?.amount);
   const basis = Number(listing?.price?.savingBasis?.money?.amount);
@@ -75,6 +79,9 @@ function mapItem(item, fallbackCategory) {
   const title = item?.itemInfo?.title?.displayValue || "";
   if (!/^[A-Z0-9]{10}$/.test(asin) || !title || !(current > 0) || !(discount > 0)) return null;
   const image = item?.images?.primary?.large?.url || item?.images?.primary?.medium?.url || "";
+  const household=isHouseholdConsumable(title);
+  if(fallbackCategory===HOUSEHOLD_CATEGORY&&!household)return null;
+  if(household&&(!(basis>current)||!image))return null;
   return {
     id: asin,
     asin,
@@ -86,7 +93,7 @@ function mapItem(item, fallbackCategory) {
     image,
     merchant: "Amazon.it",
     merchantUrl: "https://www.amazon.it/dp/" + asin + "?tag=" + encodeURIComponent(TAG),
-    category: fallbackCategory || categoryOf("", title),
+    category: household?HOUSEHOLD_CATEGORY:fallbackCategory || categoryOf("", title),
     source: "Amazon Creators API",
     sourceMode: "amazon"
   };
