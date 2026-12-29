@@ -7,7 +7,7 @@ import {mapItem} from "../api/offers.js";
 import {searchCatalog} from "../src/catalogSearch.js";
 
 test("recognizes household replenishment products without moving appliances or personal care",()=>{
-  for(const name of ["Dash Detersivo Lavatrice in Capsule 50 lavaggi","Finish Powerball Pastiglie Lavastoviglie 100","Lenor Ammorbidente concentrato","Sgrassatore universale","Smacchiatore tessuti","Carta igienica 24 rotoli","Carta da cucina 6 rotoli","Sacchetti per rifiuti 50 l","Detergente per pavimenti","Spugne per piatti","Sale per lavastoviglie","Panni in microfibra"]){
+  for(const name of ["Dash Detersivo Lavatrice in Capsule 50 lavaggi","Finish Powerball Pastiglie Lavastoviglie 100","Lenor Ammorbidente concentrato","Sgrassatore universale","Smacchiatore tessuti","Carta igienica 24 rotoli","Carta da cucina 6 rotoli","Sacchetti per rifiuti 50 l","Detergente per pavimenti","Spugne per piatti","Sale per lavastoviglie","Panni in microfibra","Swiffer Dry Ricariche Microfibra Catturapolvere","Swiffer Wet Lavapavimenti 44 Panni Umidi","Sole Cura Lavatrice Freschezza Floreale"]){
     assert.equal(isHouseholdConsumable(name),true,name);
   }
   for(const name of ["Lavastoviglie Bosch con dosatore detersivo","Lavatrice con dosatore automatico detersivo","Robot aspirapolvere lavapavimenti con detersivo","Porta detersivo da lavabo","Detergente viso idratante","Shampoo per auto","Detergente per mani","Detersivo per automobile auto","Aspirapolvere senza fili","Cuffie Bluetooth","Ricambi per lavastoviglie"]){
@@ -37,4 +37,12 @@ test("Amazon discovery reclassifies consumables but rejects unrelated results or
   assert.equal(mapItem({...item,itemInfo:{title:{displayValue:"Lavatrice Bosch"}}},HOUSEHOLD_CATEGORY),null);
   assert.equal(mapItem({...item,images:{}},HOUSEHOLD_CATEGORY),null);
   assert.equal(searchCatalog([mapped],"detersivi").length,1);
+});
+
+test("dedicated household channels accept a unique Amazon inline-button ASIN and exclude unrelated products",()=>{
+ const now=Date.now(),date=new Date(now).toISOString();
+ const make=(title,id,asin)=>'<div class="tgme_widget_message_wrap"><div data-post="offertecasaita/'+id+'"><time datetime="'+date+'"></time><a class="tgme_widget_message_photo_wrap" style="background-image:url(https://m.media-amazon.com/images/I/example.jpg)"></a><div class="tgme_widget_message_text">'+title+'<br>10,00 € invece di 20,00 €</div><a class="tgme_widget_message_inline_button" href="https://www.amazon.it/dp/'+asin+'">Vai all’offerta</a></div></div>';
+ const html=make("Dash Detersivo Lavatrice 50 lavaggi",1,"B000000101")+make("Televisore Samsung 55 pollici",2,"B000000102");
+ const offers=parsePublicChannel(html,"offertecasaita",now);
+ assert.equal(offers.length,1);assert.equal(offers[0].asin,"B000000101");assert.equal(offers[0].category,HOUSEHOLD_CATEGORY);
 });
