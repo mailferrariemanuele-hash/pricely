@@ -1,4 +1,4 @@
-const CACHE="pricely-shell-v3";
+const CACHE="pricely-shell-v4";
 const CORE=["/manifest.webmanifest","/pricely-icon.svg","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/apple-touch-icon.png"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{

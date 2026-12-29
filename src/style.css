@@ -484,3 +484,7 @@ main{width:100%;max-width:none;padding:0;margin:0}
 .pwa-install-actions .primary-button{gap:7px}
 .pwa-install-later{min-height:38px;border:0;border-radius:10px;background:transparent;color:#655b73;font-size:12px;font-weight:700}
 .pwa-install-later:hover{background:#f4effe;color:#7938e9}
+
+.pwa-install-actions a.primary-button{text-decoration:none;box-sizing:border-box;cursor:pointer}
+.pwa-install-help{margin:0 0 14px!important;padding:10px 12px;border-radius:10px;background:#f4effe;color:#514469!important;font-size:12px!important;line-height:1.55!important}
+.pwa-install-later{min-height:44px;border:1px solid #e8e1f3;background:#fff;color:#514469;font-size:13px}

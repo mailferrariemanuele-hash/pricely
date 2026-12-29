@@ -3,7 +3,7 @@ import {Search,Heart,Bell,SlidersHorizontal,Menu,X,ArrowUpRight,Sparkles,Tag,Bik
 import {AMAZON_DISCOVERY,amazonDiscoveryLink} from "./amazonDiscovery.js";
 import {buildSearchCatalog,searchCatalog} from "./catalogSearch.js";
 import {validWishAsin,wishlistDiscount,productWish,sameWish,wishlistInput,wishlistOffer,legacyProduct} from "./wishlist.js";
-import {mobileInstallPlatform,shouldInviteInstall} from "./pwaInstall.js";
+import {mobileInstallPlatform,shouldInviteInstall,isEmbeddedBrowser,installRoute,androidChromeInstallLink} from "./pwaInstall.js";
 const TAG="affariradar0b-21";
 const CATS=[["Tutte",Sparkles],["Elettronica",Smartphone],["Casa e cucina",Home],["Informatica",Laptop],["Moda",Shirt],["Bellezza e cura persona",Sparkles],["Sport e tempo libero",Dumbbell],["Giochi e giocattoli",Gamepad2],["Auto e moto",Bike],["Altre occasioni",Tag]];
 const money=v=>Number(v)>0?new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(v)):"Prezzo n.d.";
@@ -82,7 +82,7 @@ function WishRow({w,remove,loading}){
 }
 export default function App(){
 const [offers,setOffers]=useState([]),[amazonSignals,setAmazonSignals]=useState([]),[feed,setFeed]=useState({loading:true,message:"",sourceCount:0,scannedPosts:0}),[preferencesLoaded,setPreferencesLoaded]=useState(false),[category,setCategory]=useState("Tutte"),[query,setQuery]=useState(""),[showSearchSuggestions,setShowSearchSuggestions]=useState(false),[minDiscount,setMinDiscount]=useState("0"),[saved,setSaved]=useState([]),[wishes,setWishes]=useState([]),[wishText,setWishText]=useState(""),[showWishlist,setShowWishlist]=useState(()=>new URLSearchParams(location.search).get("view")==="wishlist"),[mobileMenu,setMobileMenu]=useState(false),[permission,setPermission]=useState("default"),[showNotice,setShowNotice]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[showInstall,setShowInstall]=useState(false),[lastUpdate,setLastUpdate]=useState(null);
-const [categoryJump,setCategoryJump]=useState(null);
+const [categoryJump,setCategoryJump]=useState(null),[installHelp,setInstallHelp]=useState(false);
 const [searchRequest,setSearchRequest]=useState(()=>{const p=new URLSearchParams(location.search),id=p.get("offer");return id&&id.length<=180?{offerId:id,term:p.get("name")?.slice(0,250)||"Offerta del giorno"}:null;});
 const [standalone,setStandalone]=useState(standaloneMode),[online,setOnline]=useState(()=>navigator.onLine);
 const notifying=useRef(new Set());
@@ -108,7 +108,7 @@ const load=async()=>{try{const response=await fetch("/api/offers",{cache:"no-sto
 useEffect(()=>{load();const t=setInterval(()=>{if(document.visibilityState==="visible")load()},300000);const vis=()=>{if(document.visibilityState==="visible")load()};document.addEventListener("visibilitychange",vis);window.addEventListener("online",load);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",vis);window.removeEventListener("online",load)}},[]);
 useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem("pricely_saved")||"[]"));setWishes(JSON.parse(localStorage.getItem("pricely_custom_wishes")||"[]"));if("Notification"in window)setPermission(Notification.permission)}catch{}finally{setPreferencesLoaded(true)}
  if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});
- const before=e=>{e.preventDefault();writeFlag("localStorage",INSTALLED,false);setInstallPrompt(e)};
+ const before=e=>{e.preventDefault();writeFlag("localStorage",INSTALLED,false);setInstallHelp(false);setInstallPrompt(e)};
  const installed=()=>{writeFlag("localStorage",INSTALLED);setInstallPrompt(null);setShowInstall(false);setStandalone(standaloneMode())};
  const mode=window.matchMedia("(display-mode: standalone)"),changed=()=>{const active=standaloneMode();setStandalone(active);if(active)setShowInstall(false)};
  const connection=()=>setOnline(navigator.onLine);
@@ -184,6 +184,20 @@ const remove=id=>String(id).startsWith("saved:")?setSaved(v=>v.filter(x=>x!==Str
 const addWish=e=>{e.preventDefault();const raw=wishText.trim();if(!raw)return;const entry=wishlistInput(raw,searchIndex);setWishes(v=>v.some(w=>sameWish(w,entry))?v:[...v,{...entry,id:makeWishId()}]);setWishText("")};
 const enableAlerts=async()=>{if(!("Notification"in window)){setShowNotice(true);return}try{const p=await Notification.requestPermission();setPermission(p);setShowNotice(true);if(p==="granted")showBrowserNotification("pricely. è pronto!",{body:"Ti avviseremo quando troveremo offerte per la tua lista, mentre il sito è aperto.",icon:"/pricely-icon.svg"})}catch{setShowNotice(true)}};
 const markInstallSeen=()=>{installSeen.current=true;writeFlag("sessionStorage",INSTALL_SEEN)};
+const closeInstall=()=>{setShowInstall(false);setInstallHelp(false)};
+const platform=installPlatform(),embedded=isEmbeddedBrowser(navigator.userAgent);
+const installMode=installRoute({platform,ua:navigator.userAgent,hasPrompt:!!installPrompt});
+// Reopen the installation invitation when arriving from an explicit Chrome
+// link, even when the automatic invitation was previously dismissed.
+useEffect(()=>{
+  const url=new URL(location.href);
+  if(url.searchParams.get("install")!=="1")return;
+  url.searchParams.delete("install");
+  window.history.replaceState(window.history.state,"",url.href);
+  if(!standaloneMode()&&!readFlag("localStorage",INSTALLED)){
+    markInstallSeen();setShowInstall(true);
+  }
+},[]);
 useEffect(()=>{
   const eligible=()=>shouldInviteInstall({platform:installPlatform(),standalone:standaloneMode(),installed:readFlag("localStorage",INSTALLED),seen:installSeen.current||readFlag("sessionStorage",INSTALL_SEEN),busy:showWishlist||showInstall||showNotice,online:navigator.onLine});
   if(!eligible())return;
@@ -194,10 +208,11 @@ const install=async()=>{
   if(standaloneMode())return;
   markInstallSeen();
   if(installPrompt){
-    setShowInstall(false);
-    try{await installPrompt.prompt();const choice=await installPrompt.userChoice;setInstallPrompt(null);if(choice.outcome==="accepted")writeFlag("localStorage",INSTALLED)}
-    catch{setInstallPrompt(null);setShowInstall(true)}
-  }else setShowInstall(true);
+    const prompt=installPrompt;
+    closeInstall();setInstallPrompt(null);
+    try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==="accepted")writeFlag("localStorage",INSTALLED)}
+    catch{setShowInstall(true);setInstallHelp(true)}
+  }else{setInstallHelp(showInstall);setShowInstall(true)}
 };
 const appOffers=()=>{clearSearch();setCategory("Tutte");setCategoryJump(null);document.getElementById("offerte")?.scrollIntoView({block:"start",behavior:"smooth"})};
 return <div className={"site-shell"+(standalone?" is-installed":"")}>
@@ -235,16 +250,20 @@ return <div className={"site-shell"+(standalone?" is-installed":"")}>
 <footer className="footer"><a className="brand" href="/"><span className="brand-icon"><Tag size={17}/></span><span>pricely<span className="brand-dot">.</span></span></a><span>Quando il prezzo crolla, Pricely lo trova.</span><small>{lastUpdate?"Ultimo aggiornamento: "+lastUpdate.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"Il radar è in ascolto."}</small></footer></div></main>
 {showWishlist&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowWishlist(false)}}><section className="wishlist-modal" role="dialog" aria-modal="true"><div className="modal-heading"><div><p className="section-kicker">IL TUO RADAR PERSONALE</p><h2>Lista dei desideri</h2></div><button onClick={()=>setShowWishlist(false)}><X/></button></div><p className="modal-description">Nessuna soglia da impostare: Pricely cerca in tutto il catalogo Amazon e Awin la migliore offerta per ogni prodotto che segui.</p><form className="add-wish-form" onSubmit={addWish}><label>Aggiungi un articolo</label><div><input value={wishText} onChange={e=>setWishText(e.target.value)} placeholder="Nome prodotto, ASIN o link Amazon"/><button disabled={!wishText.trim()}><Plus size={17}/> Aggiungi</button></div><small>Scrivi un nome per cercare tutte le offerte corrispondenti, oppure un ASIN o link Amazon per seguire un prodotto preciso.</small></form><div className="wishlist-list-heading"><strong>I tuoi prodotti <span>{wishlist.length}</span></strong><button onClick={enableAlerts}><Bell size={15}/> {permission==="granted"?"Avvisi attivi":"Attiva avvisi"}</button></div>{wishlist.length?<div className="wishlist-list">{wishlist.map(w=><WishRow key={w.id} w={w} remove={remove} loading={feed.loading}/>)}</div>:<div className="empty-wishlist"><Heart size={28}/><strong>La tua lista è ancora vuota</strong><span>Aggiungi un prodotto o usa il cuore sulle schede delle offerte.</span></div>}<div className="modal-footer"><span>{permission==="granted"?"Notifiche autorizzate · avvisi con Pricely aperto.":"Gli avvisi richiedono il permesso del dispositivo e Pricely aperto."}</span><button onClick={()=>setShowWishlist(false)}>Fatto</button></div></section></div>}
 {showNotice&&<div className="toast-panel"><button onClick={()=>setShowNotice(false)}><X size={16}/></button><strong>{permission==="granted"?"Avvisi attivati":permission==="denied"?"Permesso notifiche negato":"Notifiche non disponibili"}</strong><span>{permission==="granted"?"Pricely ti avviserà quando trova offerte per i prodotti della tua lista, mentre il sito è aperto.":"Puoi modificare il permesso notifiche dalle impostazioni del browser."}</span></div>}
-{showInstall&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowInstall(false)}}><section className="install-modal pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title">
-  <button aria-label="Chiudi" onClick={()=>setShowInstall(false)}><X/></button>
+{showInstall&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)closeInstall()}}><section className="install-modal pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title">
+  <button aria-label="Chiudi finestra" onClick={closeInstall}><X/></button>
   <div className="pwa-install-heading"><img src="/icon-192.png" width="72" height="72" alt=""/><div><h2 id="install-title">Installa Pricely</h2><p>Porta le migliori offerte sulla schermata Home del tuo telefono.</p></div></div>
-  <div className="pwa-install-platforms">
-    {installPlatform()!=="ios"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Smartphone size={22}/></span><div><strong>Android</strong><p>Apri pricely.site in Chrome, tocca il menu ⋮ e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div></div>}
-    {installPlatform()!=="android"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Smartphone size={22}/></span><div><strong>iPhone e iPad</strong><p>Apri pricely.site in Safari, tocca <b>Condividi</b>, scegli <b>Aggiungi alla schermata Home</b> e, se presente, attiva <b>Apri come app web</b>.</p></div></div>}
-    {installPlatform()==="desktop"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Laptop size={22}/></span><div><strong>Computer</strong><p>Usa l'icona di installazione nella barra degli indirizzi oppure il menu del browser.</p></div></div>}
-  </div>
+  {installMode!=="native"&&<div className="pwa-install-platforms">
+    {platform==="android"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Smartphone size={22}/></span><div><strong>Android</strong><p>{installMode==="chrome"?<>Tocca <b>Installa l’app</b> per aprire Pricely in Chrome. Se non si apre, scegli <b>Apri nel browser</b> dal menu ⋯.</>:<>Tocca il menu ⋮ di Chrome e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</>}</p></div></div>}
+    {platform==="ios"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Smartphone size={22}/></span><div><strong>iPhone e iPad</strong><p>{embedded?<>Dal menu ⋯ apri la pagina in Safari. </>:null}In Safari tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</p></div></div>}
+    {platform==="desktop"&&<div className="pwa-install-platform"><span className="pwa-platform-icon"><Laptop size={22}/></span><div><strong>Computer</strong><p>Usa l'icona di installazione nella barra degli indirizzi oppure il menu del browser.</p></div></div>}
+  </div>}
   <p className="pwa-install-note"><Check size={16}/> Gratuita, sempre collegata a Pricely e senza passare dagli store.</p>
-  <div className="pwa-install-actions">{installPrompt?<><button className="primary-button" onClick={install}><Plus size={16}/> Installa l’app</button><button className="pwa-install-later" onClick={()=>setShowInstall(false)}>Non ora</button></>:<button className="primary-button" onClick={()=>setShowInstall(false)}>Ho capito</button>}</div>
+  {installHelp&&installMode!=="native"&&<p className="pwa-install-help" role="status">{installMode==="chrome"?<>Se Chrome non si apre, usa il menu ⋯ di Threads o Instagram e scegli <b>Apri nel browser</b>. Poi tocca <b>Installa l’app</b> su Pricely.</>:platform==="android"?<>Se non compare la conferma automatica, apri il menu ⋮ di Chrome e seleziona <b>Installa app</b>.</>:platform==="ios"?<>L’installazione su iPhone va confermata dal menu Condividi di Safari: scegli <b>Aggiungi alla schermata Home</b>.</>:<>Usa la funzione <b>Installa pagina come app</b> del browser, se disponibile.</>}</p>}
+  <div className="pwa-install-actions">
+    {installMode==="chrome"?<a className="primary-button" href={androidChromeInstallLink(location.href)} onClick={()=>{markInstallSeen();setInstallHelp(true)}}><Plus size={16}/> Installa l’app</a>:<button className="primary-button" type="button" onClick={install}><Plus size={16}/> Installa l’app</button>}
+    <button className="pwa-install-later" type="button" onClick={closeInstall}>Chiudi</button>
+  </div>
 </section></div>}
 {standalone&&<nav className="app-bottom-nav" aria-label="Navigazione app">
  <button onClick={()=>{clearSearch();setCategory("Tutte");window.scrollTo({top:0,behavior:"smooth"})}}><Home size={21}/><span>Home</span></button>
