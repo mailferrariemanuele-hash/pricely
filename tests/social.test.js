@@ -17,7 +17,11 @@ test('direct product link and caption contain actual offer and affiliate disclos
  assert.deepEqual(text.match(/https?:\/\/\S+/g),['https://pricely.site']);
  assert.match(text,/Link in bio/);
  assert.ok(!/Amazon\.it|t\.me|Prezzo di riferimento/i.test(text));
- assert.match(text,/Rilevato da segnalazione:/);
+ assert.match(text,/Rilevato da segnalazione: \d{2}\/\d{2}\./);
+ assert.ok(text.includes(date));
+ assert.doesNotMatch(text,/\b\d{1,2}:\d{2}\b/);
+ const previous=text.replace(/(Rilevato da segnalazione: \d{2}\/\d{2})\./,'$1, 12:22.');
+ assert.equal(offerForExistingPost({caption:previous},[signal]),signal);
  assert.equal(postedOfferLink({caption:text}),null);
  assert.equal(offerForExistingPost({caption:text},[signal,{...signal,id:'dup',asin:'B0CL9625YG'}]),null);
  assert.equal(offerForExistingPost({caption:text},[{...signal,price:200}]),null);
