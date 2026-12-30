@@ -5,6 +5,16 @@
       "schedule": "0 6 * * *",
       "timezone": "Europe/Rome",
       "function": "api/daily-social"
+    },
+    "pricely-story-recovery": {
+      "schedule": "30 6 * * *",
+      "timezone": "Europe/Rome",
+      "function": "api/story-recovery"
+    },
+    "pricely-story-catchup-20261230": {
+      "schedule": "5 10 30 12 *",
+      "timezone": "Europe/Rome",
+      "function": "api/story-recovery"
     }
   },
   "functions": {
@@ -22,12 +32,24 @@
     "api/tiktok-video.js": {
       "maxDuration": 60,
       "includeFiles": "{node_modules/@ffmpeg-installer/linux-x64/ffmpeg,lib/assets/tiktok-music.mp3}"
+    },
+    "api/story-recovery.js": {
+      "maxDuration": 300,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "rewrites": [
     {
       "source": "/api/tiktok-video.mp4",
       "destination": "/api/tiktok-video"
+    },
+    {
+      "source": "/api/social-card.jpg",
+      "destination": "/api/social-card"
     }
   ]
 }

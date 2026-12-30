@@ -2,6 +2,7 @@ import {handleSchedule} from '@vercel/schedules';
 import {collectOffers} from './offers.js';
 import {dayRome,rankCandidates,inspectInstagram,offerForExistingPost,signCard,caption,publish} from '../lib/social.js';
 import {photoBytes} from '../lib/social-image.js';
+import {publishMissingStory} from '../lib/story-recovery.js';
 
 export const POST=handleSchedule(async ()=>{
   const now=new Date(),date=dayRome(now);
@@ -31,9 +32,6 @@ export const POST=handleSchedule(async ()=>{
     console.log('pricely post confirmed',date,id);
   }
   if(!current.story){
-    const recheck=await inspectInstagram(date);
-    if(recheck.story){console.log('pricely story already present',date);return;}
-    const id=await publish({kind:'story',url:signCard(picked,date,'story',image)});
-    console.log('pricely story confirmed',date,id);
+    await publishMissingStory({date,picked,image});
   }
 });
