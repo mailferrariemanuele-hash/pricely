@@ -3,8 +3,10 @@ import {collectOffers} from './offers.js';
 import {dayRome,rankCandidates,inspectInstagram,offerForExistingPost,signCard,caption,publish} from '../lib/social.js';
 import {photoBytes} from '../lib/social-image.js';
 import {publishMissingStory} from '../lib/story-recovery.js';
+import {runChannel} from '../lib/social-dispatch.js';
+import {dailyTikTok} from '../lib/tiktok.js';
 
-export const POST=handleSchedule(async ()=>{
+async function instagramDaily(){
   const now=new Date(),date=dayRome(now);
   // Never publish on preview deployments or manually outside the morning window.
   if(process.env.VERCEL_ENV!=='production')return;
@@ -34,4 +36,26 @@ export const POST=handleSchedule(async ()=>{
   if(!current.story){
     await publishMissingStory({date,picked,image});
   }
+}
+
+export const POST=handleSchedule(async metadata=>{
+  if(process.env.VERCEL_ENV!=='production')return;
+  const now=new Date(),date=dayRome(now);
+  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'}).format(now));
+  if(![6,7].includes(hour)||!metadata?.scheduledAt||dayRome(metadata.scheduledAt)!==date)return;
+  const dispatch=channel=>runChannel(channel,{collectDaily:()=>dailyTikTok(collectOffers),now});
+  switch(metadata.name){
+    case 'pricely-daily-social':
+      // The Instagram feed remains canonical; a story failure must not
+      // prevent Threads from consulting the verified feed.
+      try{await instagramDaily();}finally{await dispatch('threads');}
+      break;
+    case 'pricely-daily-tiktok':
+      await dispatch('tiktok');break;
+    case 'pricely-daily-facebook':
+      await dispatch('facebook');break;
+    default:
+      console.log('pricely social: unknown schedule refused');
+  }
 });
+
