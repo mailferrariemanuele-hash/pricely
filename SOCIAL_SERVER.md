@@ -11,7 +11,7 @@ Le tre nuove uscite sono disattivate per impostazione predefinita. Non sospender
 
 | Variabile | Valore/funzione |
 | --- | --- |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Registro durevole con SET NX, servizio già autorizzato o piano gratuito, prima dell'attivazione. |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` oppure `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Registro durevole con SET NX, servizio già autorizzato o piano gratuito, prima dell'attivazione. |
 | `THREADS_ACCESS_TOKEN` | Token Threads abilitato alla lettura e pubblicazione per il profilo autorizzato. |
 | `THREADS_USER_ID` | ID app-scoped confermato per il nuovo token, solo se diverso dall'ID noto. Il nome utente è comunque verificato. |
 | `FACEBOOK_PAGE_ACCESS_TOKEN` | Token della pagina Facebook autorizzata, permessi lettura post e pubblicazione. |

@@ -142,3 +142,9 @@ test('Metricool cannot submit a photo-less or wrong-provider draft',async()=>{
   assert.equal((await runChannel('tiktok',{...deps,provider:null,fetcher})).status,'uncertain-no-retry');
   assert.equal(activated,0);
 });
+
+test('supports a complete Vercel Marketplace KV alias pair, never mixes credential pairs',()=>{
+  assert.equal(configuration({KV_REST_API_URL:'https://example.upstash.io',KV_REST_API_TOKEN:'test'}).facebook.journal,true);
+  assert.equal(configuration({UPSTASH_REDIS_REST_URL:'https://example.upstash.io',KV_REST_API_TOKEN:'test'}).facebook.journal,false);
+  assert.equal(configuration({KV_REST_API_URL:'https://example.upstash.io',UPSTASH_REDIS_REST_TOKEN:'test'}).facebook.journal,false);
+});
