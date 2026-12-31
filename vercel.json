@@ -6,6 +6,16 @@
       "timezone": "Europe/Rome",
       "function": "api/daily-social"
     },
+    "pricely-daily-tiktok": {
+      "schedule": "10 6 * * *",
+      "timezone": "Europe/Rome",
+      "function": "api/daily-social"
+    },
+    "pricely-daily-facebook": {
+      "schedule": "20 6 * * *",
+      "timezone": "Europe/Rome",
+      "function": "api/daily-social"
+    },
     "pricely-story-recovery": {
       "schedule": "30 6 * * *",
       "timezone": "Europe/Rome",
@@ -53,3 +63,4 @@
     }
   ]
 }
+
