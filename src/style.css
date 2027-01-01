@@ -514,3 +514,17 @@ main{width:100%;max-width:none;padding:0;margin:0}
 @media(min-width:651px) and (max-width:1000px){.hero-preferences{padding:15px}.preferences-options{gap:5px}.preferences-option{padding:6px;gap:4px}.preferences-option>svg{width:13px}.preferences-check{flex-basis:12px;height:12px}.preferences-check svg{width:10px}.preferences-heading{gap:8px}.preferences-icon{flex-basis:32px;height:32px}.preferences-icon svg{width:17px}.hero-preferences .preferences-description{font-size:12px}}
 @media(max-width:650px){.hero-preferences{width:100%;max-width:460px;padding:19px;box-shadow:0 0 0 5px #ffffff15,0 12px 30px #08071840}.preferences-option{min-height:44px;font-size:12px}.hero-preferences h2{font-size:20px}}
 @media(max-width:370px){.hero-preferences{padding:14px}.preferences-option{font-size:11px;gap:4px;padding:6px}.preferences-option>svg{width:13px}.preferences-check{flex-basis:12px;height:12px}}
+
+
+/* Organic social links: visible on desktop and mobile, without moving existing navigation. */
+.social-follow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+.social-follow-label{font-size:13px;font-weight:800;letter-spacing:.1px;color:#fff;margin-right:3px}
+.social-follow-link{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;border:1px solid #ffffff36;color:#fff;text-decoration:none;box-shadow:0 3px 12px #100d2033;transition:transform .15s ease,filter .15s ease}
+.social-follow-link svg{display:block;width:24px;height:24px;flex:none}
+.social-follow-instagram{background:radial-gradient(circle at 24% 100%,#ffca53 0%,#e74365 42%,#9a31d1 82%)}
+.social-follow-facebook{background:#1877f2}
+.social-follow-tiktok{background:#101010}
+.social-follow-link:hover{filter:brightness(1.13);transform:translateY(-2px)}
+.social-follow-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:650px){.social-follow{margin-top:19px;gap:9px}}
+@media(prefers-reduced-motion:reduce){.social-follow-link:hover{transform:none}}
