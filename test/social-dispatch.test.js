@@ -148,3 +148,50 @@ test('supports a complete Vercel Marketplace KV alias pair, never mixes credenti
   assert.equal(configuration({UPSTASH_REDIS_REST_URL:'https://example.upstash.io',KV_REST_API_TOKEN:'test'}).facebook.journal,false);
   assert.equal(configuration({KV_REST_API_URL:'https://example.upstash.io',UPSTASH_REDIS_REST_TOKEN:'test'}).facebook.journal,false);
 });
+
+const tgEnv={...env,PRICELY_SERVER_TELEGRAM:'1',TELEGRAM_CHAT_ID:'-1005888969504',TELEGRAM_BOT_TOKEN:'123456789:testtoken',TELEGRAM_BOT_USERNAME:'pricely_test_bot'};
+function telegramFixture({chatId=-1005888969504,chatType='channel',canPost=true,linkedChatId,failSend=false}={}){
+  const {deps}=fixture();const requests=[];
+  const fetcher=async(url,options)=>{
+    const u=new URL(url);
+    if(u.origin==='https://www.pricely.site')return jpg();
+    assert.equal(u.origin,'https://api.telegram.org');
+    const method=u.pathname.split('/').pop();requests.push(method);
+    const ok=result=>Response.json({ok:true,result});
+    if(method==='getMe')return ok({id:42,is_bot:true,username:'pricely_test_bot'});
+    if(method==='getChat'){assert.equal(JSON.parse(options.body).chat_id,tgEnv.TELEGRAM_CHAT_ID);return ok({id:chatId,type:chatType,linked_chat_id:linkedChatId});}
+    if(method==='getChatMember'){assert.equal(JSON.parse(options.body).user_id,42);return ok({status:'administrator',user:{id:42},can_post_messages:canPost});}
+    if(method==='sendPhoto'){
+      assert.equal(options.body.get('chat_id'),tgEnv.TELEGRAM_CHAT_ID);
+      assert.ok(options.body.get('photo').size>10000);
+      assert.ok(options.body.get('caption').startsWith(linkFor(exact)));
+      assert.equal(JSON.parse(options.body.get('reply_markup')).inline_keyboard[0][0].url,linkFor(exact));
+      if(failSend)throw Error('timeout');
+      return ok({message_id:7,chat:{id:chatId},photo:[{file_id:'test'}]});
+    }
+    throw Error('unexpected request');
+  };
+  return {deps:{...deps,provider:null,env:tgEnv,fetcher},requests};
+}
+test('Telegram sends verified photo and direct product button exactly once',async()=>{
+  const {deps,requests}=telegramFixture();
+  const results=await Promise.all([runChannel('telegram',deps),runChannel('telegram',deps)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),['already-claimed','published']);
+  assert.equal(results.find(r=>r.status==='published').permalink,'https://t.me/c/5888969504/7');
+  assert.equal(requests.filter(x=>x==='sendPhoto').length,1);
+});
+test('Telegram refuses wrong chat, group, discussion or missing permission',async()=>{
+  for(const options of [{chatId:-10012345},{chatType:'supergroup'},{linkedChatId:1234},{canPost:false}]){
+    const {deps,requests}=telegramFixture(options);
+    assert.equal((await runChannel('telegram',deps)).status,'preflight-failed');
+    assert.ok(!requests.includes('sendPhoto'));
+  }
+});
+test('Telegram requires explicit activation and does not retry unknown send result',async()=>{
+  const {deps,requests}=telegramFixture({failSend:true});
+  assert.equal((await runChannel('telegram',{...deps,env:{...tgEnv,PRICELY_SERVER_TELEGRAM:'0'}})).status,'disabled');
+  assert.equal((await runChannel('telegram',{...deps,env:{...tgEnv,TELEGRAM_CHAT_ID:'-10012345'}})).status,'configuration-required');
+  assert.equal((await runChannel('telegram',deps)).status,'uncertain-no-retry');
+  assert.equal((await runChannel('telegram',deps)).status,'already-claimed');
+  assert.equal(requests.filter(x=>x==='sendPhoto').length,1);
+});

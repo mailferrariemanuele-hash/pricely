@@ -43,12 +43,13 @@ export const POST=handleSchedule(async metadata=>{
   const now=new Date(),date=dayRome(now);
   const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'}).format(now));
   if(![6,7].includes(hour)||!metadata?.scheduledAt||dayRome(metadata.scheduledAt)!==date)return;
-  const dispatch=channel=>runChannel(channel,{collectDaily:()=>dailyTikTok(collectOffers),now});
+  let daily;
+  const dispatch=channel=>runChannel(channel,{collectDaily:()=>daily??=dailyTikTok(collectOffers),now});
   switch(metadata.name){
     case 'pricely-daily-social':
       // The Instagram feed remains canonical; a story failure must not
       // prevent Threads from consulting the verified feed.
-      try{await instagramDaily();}finally{await dispatch('threads');}
+      try{await instagramDaily();}finally{await Promise.all([dispatch('threads'),dispatch('telegram')]);}
       break;
     case 'pricely-daily-tiktok':
       await dispatch('tiktok');break;
@@ -58,4 +59,5 @@ export const POST=handleSchedule(async metadata=>{
       console.log('pricely social: unknown schedule refused');
   }
 });
+
 
