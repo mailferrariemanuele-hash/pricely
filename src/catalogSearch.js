@@ -15,6 +15,13 @@ const GROUPS=[
   ["cane","cani","dog","dogs"],
   ["gatto","gatti","cat","cats"],
   ["crocchetta","crocchette","croccantino","croccantini"],
+  ["cialda","cialde"],
+  ["capsula","capsule"],
+  ["pannolino","pannolini"],
+  ["salvietta","salviette"],
+  ["cartuccia","cartucce"],
+  ["risma","risme"],
+  ["dentifricio","dentifrici"],
   ["bicicletta","biciclette","bici"],
 ];
 const STOP=new Set(["il","lo","la","i","gli","le","un","uno","una","di","da","del","della","per","con","e","in","a"]);

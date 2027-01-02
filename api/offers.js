@@ -3,6 +3,7 @@ import { awinConfigured, fetchAwinOffers } from '../lib/awin.js';
 import { scanTelegramSignals } from '../lib/telegram.js';
 import {HOUSEHOLD_CATEGORY,isHouseholdConsumable} from '../lib/household.js';
 import {PET_FOOD_CATEGORY,isPetFood} from "../lib/petFood.js";
+import {COFFEE_CATEGORY,BABY_CATEGORY,GROCERY_CATEGORY,OFFICE_CATEGORY,HYGIENE_CATEGORY,RECURRING_CATEGORIES,recurringCategory} from "../lib/recurring.js";
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
@@ -22,6 +23,11 @@ const CATEGORIES = [
   [HOUSEHOLD_CATEGORY, "All", "carta igienica"],
   [PET_FOOD_CATEGORY, "All", "cibo crocchette cani"],
   [PET_FOOD_CATEGORY, "All", "cibo umido gatti"],
+  [COFFEE_CATEGORY, "All", "cialde caffè"],
+  [BABY_CATEGORY, "All", "pannolini neonato"],
+  [GROCERY_CATEGORY, "All", "alimentari dispensa"],
+  [OFFICE_CATEGORY, "All", "toner stampante"],
+  [HYGIENE_CATEGORY, "All", "igiene personale"],
   ["Informatica", "Computers", "offerte informatica computer"],
   ["Moda", "Fashion", "offerte moda abbigliamento"],
   ["Bellezza e cura persona", "Beauty", "offerte bellezza cura persona"],
@@ -61,6 +67,8 @@ async function accessToken() {
 function categoryOf(name, title = "") {
   if(isPetFood(title||name))return PET_FOOD_CATEGORY;
   if(isHouseholdConsumable(title||name))return HOUSEHOLD_CATEGORY;
+  const recurring=recurringCategory(title||name);
+  if(recurring)return recurring;
   const t = (String(name) + " " + String(title)).toLowerCase();
   if (/smartphone|iphone|televis|\btv\b|oled|qled|cuffie|speaker|console|tablet/.test(t)) return "Elettronica";
   if (/notebook|laptop|computer|monitor|stampante|ssd|mouse|tastiera|router/.test(t)) return "Informatica";
@@ -85,6 +93,9 @@ export function mapItem(item, fallbackCategory) {
   const image = item?.images?.primary?.large?.url || item?.images?.primary?.medium?.url || "";
   const petFood=isPetFood(title);
   const household=isHouseholdConsumable(title);
+  const recurring=recurringCategory(title);
+  if(RECURRING_CATEGORIES.includes(fallbackCategory)&&recurring!==fallbackCategory)return null;
+  if(recurring&&(!(basis>current)||!image))return null;
   if(fallbackCategory===PET_FOOD_CATEGORY&&!petFood)return null;
   if(petFood&&(!(basis>current)||!image))return null;
   if(fallbackCategory===HOUSEHOLD_CATEGORY&&!household)return null;
@@ -100,7 +111,7 @@ export function mapItem(item, fallbackCategory) {
     image,
     merchant: "Amazon.it",
     merchantUrl: "https://www.amazon.it/dp/" + asin + "?tag=" + encodeURIComponent(TAG),
-    category: petFood?PET_FOOD_CATEGORY:household?HOUSEHOLD_CATEGORY:fallbackCategory || categoryOf("", title),
+    category: petFood?PET_FOOD_CATEGORY:household?HOUSEHOLD_CATEGORY:recurring||fallbackCategory || categoryOf("", title),
     source: "Amazon Creators API",
     sourceMode: "amazon"
   };
