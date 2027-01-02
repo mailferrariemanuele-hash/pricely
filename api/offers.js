@@ -2,6 +2,7 @@
 import { awinConfigured, fetchAwinOffers } from '../lib/awin.js';
 import { scanTelegramSignals } from '../lib/telegram.js';
 import {HOUSEHOLD_CATEGORY,isHouseholdConsumable} from '../lib/household.js';
+import {PET_FOOD_CATEGORY,isPetFood} from "../lib/petFood.js";
 export const config = { maxDuration: 60 };
 
 const TAG = process.env.AMAZON_PARTNER_TAG || "affariradar0b-21";
@@ -19,6 +20,8 @@ const CATEGORIES = [
   ["Casa e cucina", "HomeAndKitchen", "offerte casa cucina"],
   [HOUSEHOLD_CATEGORY, "All", "detersivi"],
   [HOUSEHOLD_CATEGORY, "All", "carta igienica"],
+  [PET_FOOD_CATEGORY, "All", "cibo crocchette cani"],
+  [PET_FOOD_CATEGORY, "All", "cibo umido gatti"],
   ["Informatica", "Computers", "offerte informatica computer"],
   ["Moda", "Fashion", "offerte moda abbigliamento"],
   ["Bellezza e cura persona", "Beauty", "offerte bellezza cura persona"],
@@ -56,6 +59,7 @@ async function accessToken() {
 }
 
 function categoryOf(name, title = "") {
+  if(isPetFood(title||name))return PET_FOOD_CATEGORY;
   if(isHouseholdConsumable(title||name))return HOUSEHOLD_CATEGORY;
   const t = (String(name) + " " + String(title)).toLowerCase();
   if (/smartphone|iphone|televis|\btv\b|oled|qled|cuffie|speaker|console|tablet/.test(t)) return "Elettronica";
@@ -79,7 +83,10 @@ export function mapItem(item, fallbackCategory) {
   const title = item?.itemInfo?.title?.displayValue || "";
   if (!/^[A-Z0-9]{10}$/.test(asin) || !title || !(current > 0) || !(discount > 0)) return null;
   const image = item?.images?.primary?.large?.url || item?.images?.primary?.medium?.url || "";
+  const petFood=isPetFood(title);
   const household=isHouseholdConsumable(title);
+  if(fallbackCategory===PET_FOOD_CATEGORY&&!petFood)return null;
+  if(petFood&&(!(basis>current)||!image))return null;
   if(fallbackCategory===HOUSEHOLD_CATEGORY&&!household)return null;
   if(household&&(!(basis>current)||!image))return null;
   return {
@@ -93,7 +100,7 @@ export function mapItem(item, fallbackCategory) {
     image,
     merchant: "Amazon.it",
     merchantUrl: "https://www.amazon.it/dp/" + asin + "?tag=" + encodeURIComponent(TAG),
-    category: household?HOUSEHOLD_CATEGORY:fallbackCategory || categoryOf("", title),
+    category: petFood?PET_FOOD_CATEGORY:household?HOUSEHOLD_CATEGORY:fallbackCategory || categoryOf("", title),
     source: "Amazon Creators API",
     sourceMode: "amazon"
   };

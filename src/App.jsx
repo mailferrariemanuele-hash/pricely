@@ -1,14 +1,15 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
-import {Search,Heart,Bell,SlidersHorizontal,Menu,X,ArrowUpRight,Sparkles,Tag,Bike,Dumbbell,Wrench,Laptop,Gamepad2,Check,Plus,Trash2,LoaderCircle,RefreshCw,ShoppingBag,Zap,Smartphone,Home,Shirt,ExternalLink,SprayCan} from "lucide-react";
+import {Search,Heart,Bell,SlidersHorizontal,Menu,X,ArrowUpRight,Sparkles,Tag,Bike,Dumbbell,Wrench,Laptop,Gamepad2,Check,Plus,Trash2,LoaderCircle,RefreshCw,ShoppingBag,Zap,Smartphone,Home,Shirt,ExternalLink,SprayCan,PawPrint} from "lucide-react";
 import {AMAZON_DISCOVERY,amazonDiscoveryLink} from "./amazonDiscovery.js";
 import {buildSearchCatalog,searchCatalog} from "./catalogSearch.js";
 import {validWishAsin,wishlistDiscount,productWish,sameWish,wishlistInput,wishlistOffer,legacyProduct} from "./wishlist.js";
 import {mobileInstallPlatform,shouldInviteInstall,isEmbeddedBrowser,installRoute,androidChromeInstallLink} from "./pwaInstall.js";
 import {HOUSEHOLD_CATEGORY} from "../lib/household.js";
+import {PET_FOOD_CATEGORY} from "../lib/petFood.js";
 import {normalizePreferred,prioritizeCategories,readPreferredCategories,writePreferredCategories} from "./categoryPreferences.js";
 import SocialFollow from "./SocialFollow.jsx";
 const TAG="affariradar0b-21";
-const CATS=[["Tutte",Sparkles],["Elettronica",Smartphone],["Casa e cucina",Home],[HOUSEHOLD_CATEGORY,SprayCan],["Informatica",Laptop],["Moda",Shirt],["Bellezza e cura persona",Sparkles],["Sport e tempo libero",Dumbbell],["Giochi e giocattoli",Gamepad2],["Auto e moto",Bike],["Altre occasioni",Tag]];
+const CATS=[["Tutte",Sparkles],["Elettronica",Smartphone],["Casa e cucina",Home],[HOUSEHOLD_CATEGORY,SprayCan],[PET_FOOD_CATEGORY,PawPrint],["Informatica",Laptop],["Moda",Shirt],["Bellezza e cura persona",Sparkles],["Sport e tempo libero",Dumbbell],["Giochi e giocattoli",Gamepad2],["Auto e moto",Bike],["Altre occasioni",Tag]];
 const money=v=>Number(v)>0?new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(v)):"Prezzo n.d.";
 const pct=o=>Number(o.discount)>0?Math.round(Number(o.discount)):Number(o.oldPrice)>Number(o.price)?Math.round((1-Number(o.price)/Number(o.oldPrice))*100):0;
 const amazon=o=>{const a=String(o.asin||"").toUpperCase();return /^[A-Z0-9]{10}$/.test(a)?"https://www.amazon.it/dp/"+a+"?tag="+TAG:"https://www.amazon.it/s?k="+encodeURIComponent(o.searchTerm||o.title||"offerte")+"&tag="+TAG};
@@ -151,7 +152,7 @@ const sections=orderedCategories.filter(([c])=>c!=="Tutte"&&(category==="Tutte"|
   const knownTitles=new Set(offers.map(o=>norm(o.title)));
   const knownAsins=new Set(items.map(o=>o.asin).filter(Boolean));
   const quality=o=>Number(Boolean(o.image&&Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)))*2+Number(Number(o.price)>0&&Number(o.oldPrice)>Number(o.price))+Number(Boolean(o.image&&Number(o.price)>0))*.25+Number(Number(o.price)>0)*.1;
-  const signals=amazonSignals.filter(o=>o.category===id&&!knownAsins.has(o.asin)&&o.title&&o.merchantUrl&&(id!==HOUSEHOLD_CATEGORY||(o.image&&Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)))&&(Number(minDiscount)===0||(Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)&&pct(o)>=Number(minDiscount)))).sort((a,b)=>quality(b)-quality(a)||pct(b)-pct(a)||Date.parse(b.observedAt)-Date.parse(a.observedAt));
+  const signals=amazonSignals.filter(o=>o.category===id&&!knownAsins.has(o.asin)&&o.title&&o.merchantUrl&&(![HOUSEHOLD_CATEGORY,PET_FOOD_CATEGORY].includes(id)||(o.image&&Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)))&&(Number(minDiscount)===0||(Number(o.price)>0&&Number(o.oldPrice)>Number(o.price)&&pct(o)>=Number(minDiscount)))).sort((a,b)=>quality(b)-quality(a)||pct(b)-pct(a)||Date.parse(b.observedAt)-Date.parse(a.observedAt));
   const editorial=(AMAZON_DISCOVERY[id]||[]).map(([title,query,asin])=>({title,query,asin,merchantUrl:asin?"https://www.amazon.it/dp/"+asin+"?tag="+encodeURIComponent(TAG):undefined}));
   const seen=new Set();
   const discovery=!feed.loading?[...signals,...(Number(minDiscount)===0?editorial:[])].filter(o=>{
